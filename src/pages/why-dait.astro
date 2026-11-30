@@ -1,6 +1,6 @@
 ---
 /**
- * /why-dait — the Dhakne Education Group story: 25+ year family legacy,
+ * /why-dait — the family story: 25+ years of educating this city,
  * founder's journey, and the management team. DAIT's core trust page.
  */
 import { Icon } from "astro-icon/components";
@@ -23,8 +23,8 @@ const years = new Date().getFullYear() - g.established;
 ---
 
 <BaseLayout
-  title="Why DAIT — A Dhakne Education Group Institute"
-  description={`DAIT Institute is the newest venture of the Dhakne Education Group, educating Sambhaji Nagar since ${g.established}. Meet the family and founder behind it.`}
+  title="Why DAIT — A Family of Educators in Sambhaji Nagar"
+  description={`DAIT Institute is run by the Dhakne family, who have taught in Sambhaji Nagar since ${g.established}. Meet the family and the founder behind it.`}
   canonicalPath="/why-dait/"
 >
   <!-- HERO (DARK) -->
@@ -38,7 +38,7 @@ const years = new Date().getFullYear() - g.established;
       <div class="mt-6 flex flex-wrap items-center gap-3">
         <span class="inline-flex items-center gap-2 rounded-full border border-accent-400/40 bg-accent-500/15 px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-accent-200">
           <Icon name="lucide:landmark" size={14} />
-          {g.name} · Since {g.established}
+          Family of educators · Since {g.established}
         </span>
         <IimBadge variant="dark" size="sm" />
       </div>

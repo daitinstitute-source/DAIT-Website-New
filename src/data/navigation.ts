@@ -76,7 +76,7 @@ export const mainNav: NavItem[] = [
   // Parked until the B2B offering is settled — see siteConfig.display.showForCompanies.
   { label: "For Companies", href: "/for-companies/", comingSoon: !siteConfig.display.showForCompanies },
   { label: "Blog", href: "/blog/" },
-  { label: "Why DAIT", href: "/why-dait/" }, // Dhakne Education Group legacy story
+  { label: "Why DAIT", href: "/why-dait/" }, // the family legacy story
   { label: "Contact", href: "/contact/" },
 ];
 

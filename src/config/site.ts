@@ -243,8 +243,11 @@ export const siteConfig = {
     name: "Dhakne Education Group",
     established: 1998,
     tagline: "Educating Sambhaji Nagar since 1998",
-    // Institution logos live in public/images/group/. Set false to fall back to
-    // clean text cards (e.g. if a logo file is missing).
+    // NOT RENDERED ANYWHERE. These were a logo grid in LegacyGroup until the
+    // owner confirmed DAIT is a separate company and is not legally part of
+    // these businesses — showing them as one group claimed a relationship that
+    // does not exist. The family legacy is told in prose instead. Kept here
+    // only as a record; putting it back on a page is the owner's call.
     showLogos: true,
     blurb:
       "For over 25 years the Dhakne family has run trusted schools and coaching institutes across Sambhaji Nagar. DAIT Institute is the family's next step — bringing the same commitment into IT, AI and digital skills.",
@@ -259,14 +262,14 @@ export const siteConfig = {
       {
         name: "Amol G. Dhakne",
         title: "Founder & CMO, DAIT Institute",
-        also: "CMO, New Dhakne Academy",
+        also: "",
         photo: "/images/founder.jpg",
         founder: true,
         late: false,
       },
       {
         name: "Gangadhar Dhakne",
-        title: "Managing Director, New Dhakne Academy",
+        title: "Educator · Coaching institutes, Sambhaji Nagar",
         also: "",
         photo: "/images/group/team/gangadhar-dhakne.jpg",
         founder: false,
@@ -274,7 +277,7 @@ export const siteConfig = {
       },
       {
         name: "M. R. Dhakne",
-        title: "Founder & MD — New Maitree Classes, SDA English School & Bachpan International",
+        title: "Founder · Schools & coaching institutes, Sambhaji Nagar",
         also: "",
         photo: "/images/group/team/mr-dhakne.jpg",
         founder: false,
@@ -282,7 +285,7 @@ export const siteConfig = {
       },
       {
         name: "Prof. D. R. Dhakne",
-        title: "Founder & MD — New Maitree Classes, SDA English School & Bachpan International",
+        title: "Founder · Schools & coaching institutes, Sambhaji Nagar",
         also: "",
         photo: "",
         founder: false,
@@ -290,7 +293,7 @@ export const siteConfig = {
       },
       {
         name: "Rushikesh Dhakne",
-        title: "Managing Director, New Dhakne Academy",
+        title: "Educator · Coaching institutes, Sambhaji Nagar",
         also: "",
         photo: "/images/group/team/rushikesh-dhakne.jpg",
         founder: false,

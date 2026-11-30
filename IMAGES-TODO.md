@@ -53,7 +53,7 @@ Roughly **4:3** (e.g. 1000×750). Show a gradient panel until added.
 |---|---|---|---|
 | `public/images/founder.jpg` | Founder (Amol G. Dhakne) | ~800×1000 portrait | ✅ already added |
 | `public/images/group/team/*.jpg` | Leadership photos (G.R., M.R., Prof. D.R., Rushikesh Dhakne) | ~600×600 square | Falls back to initials avatars; wire each path into `siteConfig.group.leadership[].photo` |
-| `public/images/group/bachpan-international.png` | Bachpan International School logo | transparent PNG | The only missing sister-institution logo |
+| ~~`public/images/group/*` (institution logos)~~ | **No longer needed.** The sister-institution logo grid was removed: DAIT is a separate company and is not legally part of those businesses, so showing them as one group claimed a relationship that does not exist. The family legacy is told in prose instead. | — | Do not re-add without the owner's decision |
 | `public/images/logo/dait-og-1200x630.png` | Social-share (OG) image | 1200×630 | Then set `siteConfig.logo.ogImage` to it |
 
 ---

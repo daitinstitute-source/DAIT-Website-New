@@ -1,14 +1,20 @@
 ---
 /**
- * LegacyGroup — the Dhakne Education Group (est. 1998) trust block.
- * DAIT's single biggest USP: it is the family's newest institution, backed by
- * 25+ years of trusted schools & coaching in Sambhaji Nagar.
+ * LegacyGroup — the family-legacy trust block.
  *
- * variant="bar"  → compact band (used on the homepage, right under the hero)
- * variant="full" → full section with story + institution cards (About page)
+ * DAIT's biggest USP is that the people running it have taught in this city
+ * since 1998. That is told here as HISTORY — a family of educators — and
+ * deliberately NOT as corporate structure.
  *
- * Institution logos render only when siteConfig.group.showLogos is true AND a
- * logo path is set — otherwise a clean text card, so nothing ever shows broken.
+ * The named sister institutions (and the "A <group> initiative" line) used to
+ * render here as a logo grid. They were removed on the owner's instruction:
+ * DAIT is a separate company and is not legally part of those businesses, so
+ * presenting them as one group stated a relationship that does not exist.
+ * siteConfig.group.institutions is therefore no longer rendered anywhere —
+ * the legacy now lives in prose, which is what it actually is.
+ *
+ * variant="bar"  → compact band (unused at present; kept for a future hero band)
+ * variant="full" → full section with the story + what the legacy means
  */
 import { Icon } from "astro-icon/components";
 import SectionLabel from "../ui/SectionLabel.astro";
@@ -20,31 +26,40 @@ interface Props {
 }
 const { variant = "full", onDark = false } = Astro.props;
 const g = siteConfig.group;
-const showLogo = (logo: string) => g.showLogos && logo.length > 0;
+
+/**
+ * What the legacy actually buys a student — the reason it belongs on the page
+ * at all. Each point is checkable against how DAIT operates, which is what
+ * keeps this from reading as borrowed credibility.
+ */
+const meaning = [
+  {
+    icon: "lucide:school",
+    title: "Teachers, not a franchise",
+    body: "DAIT is run by a family whose working life has been classroom teaching — not a brand licensed in from outside the city.",
+  },
+  {
+    icon: "lucide:map-pin",
+    title: "Local and accountable",
+    body: "The people who run DAIT live here. A student's problem reaches them directly, not a call centre in another state.",
+  },
+  {
+    icon: "lucide:calendar-days",
+    title: `Teaching since ${g.established}`,
+    body: "Over two decades of school and competitive-exam teaching in Sambhaji Nagar. DAIT brings that same habit into IT, AI and digital skills.",
+  },
+];
 ---
 
 {variant === "bar" ? (
-  <div
-    class="flex flex-col gap-5 lg:flex-row lg:items-center lg:gap-8"
-    data-reveal
-  >
-    <div class="flex items-center gap-3 lg:max-w-[17rem] lg:shrink-0">
-      <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-50 text-accent-600">
-        <Icon name="lucide:landmark" size={22} />
-      </span>
-      <p class="text-sm font-semibold text-ink-900">
-        A <span class="text-accent-600">Dhakne Education Group</span> initiative
-        <span class="block text-xs font-medium text-ink-500">Serving Sambhaji Nagar since {g.established}</span>
-      </p>
-    </div>
-    <ul class="flex flex-wrap items-center gap-x-3 gap-y-2 lg:ml-auto">
-      {g.institutions.map((inst) => (
-        <li class="flex items-center gap-2 rounded-full border border-border bg-white px-3.5 py-1.5 text-xs font-bold text-ink-600">
-          <Icon name="lucide:graduation-cap" size={14} class="text-accent-500" />
-          {inst.name}
-        </li>
-      ))}
-    </ul>
+  <div class="flex items-center gap-3" data-reveal>
+    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-50 text-accent-600">
+      <Icon name="lucide:landmark" size={22} />
+    </span>
+    <p class="text-sm font-semibold text-ink-900">
+      Built by a <span class="text-accent-600">family of educators</span>
+      <span class="block text-xs font-medium text-ink-500">Teaching Sambhaji Nagar since {g.established}</span>
+    </p>
   </div>
 ) : (
   <div>
@@ -58,33 +73,21 @@ const showLogo = (logo: string) => g.showLogos && logo.length > 0;
       </p>
     </div>
 
-    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      {g.institutions.map((inst, i) => (
+    <div class="mt-10 grid gap-5 sm:grid-cols-3">
+      {meaning.map((m, i) => (
         <div
           class={`rounded-3xl border p-6 ${onDark ? "border-white/10 bg-white/5" : "border-border bg-white shadow-sm"}`}
           data-reveal
           data-reveal-delay={(i * 0.08).toString()}
         >
-          {showLogo(inst.logo) ? (
-            <div class="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-white ring-1 ring-border">
-              <img
-                src={inst.logo}
-                alt={`${inst.name} logo`}
-                class="max-h-14 max-w-14 object-contain"
-                width="56"
-                height="56"
-              />
-            </div>
-          ) : (
-            <span class={`flex h-16 w-16 items-center justify-center rounded-2xl ${onDark ? "bg-orange-500/15 text-orange-400" : "bg-accent-50 text-accent-600"}`}>
-              <Icon name="lucide:school" size={26} />
-            </span>
-          )}
+          <span class={`flex h-12 w-12 items-center justify-center rounded-2xl ${onDark ? "bg-orange-500/15 text-orange-400" : "bg-accent-50 text-accent-600"}`}>
+            <Icon name={m.icon} size={22} />
+          </span>
           <h3 class={`mt-4 text-base font-bold ${onDark ? "text-white" : "text-ink-900"}`}>
-            {inst.name}
+            {m.title}
           </h3>
-          <p class={`mt-1 text-xs font-medium uppercase tracking-wide ${onDark ? "text-white/50" : "text-ink-500"}`}>
-            {inst.type}
+          <p class={`mt-2 text-sm ${onDark ? "text-white/60" : "text-ink-500"}`}>
+            {m.body}
           </p>
         </div>
       ))}
