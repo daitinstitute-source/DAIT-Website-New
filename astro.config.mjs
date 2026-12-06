@@ -169,6 +169,60 @@ function devChatApi() {
   };
 }
 
+/**
+ * Dev-only Tailwind CSS fallback.
+ *
+ * Application Control on this machine blocks Tailwind's native scanner, and the
+ * WASM fallback it loads instead cannot read the filesystem under WASI — it
+ * returns zero class candidates, so `astro dev` serves every page unstyled with
+ * no error anywhere. scripts/dev-tailwind.mjs rebuilds the same stylesheet by
+ * feeding file contents to the scanner directly; this serves it.
+ *
+ * `apply: "serve"` — production builds never touch this. See the header of
+ * scripts/dev-tailwind.mjs for the full explanation and how to remove it.
+ */
+/** @returns {import("vite").Plugin} */
+function devTailwindFallback() {
+  const ROUTE = "/__dev-tailwind.css";
+  /** @type {string | null} */
+  let cache = null;
+  return {
+    name: "dait:dev-tailwind-fallback",
+    apply: "serve",
+    /** @param {import("vite").ViteDevServer} server */
+    configureServer(server) {
+      // Any source edit can introduce a class name, so drop the cache and let
+      // the next request rebuild. A full rebuild is ~2s, only on first paint.
+      server.watcher.on("all", (_event, file) => {
+        if (typeof file === "string" && file.includes("src")) cache = null;
+      });
+
+      server.middlewares.use(async (req, res, next) => {
+        if ((req.url || "").split("?")[0] !== ROUTE) return next();
+        try {
+          if (cache === null) {
+            const { buildDevCss } = await import("./scripts/dev-tailwind.mjs");
+            const built = await buildDevCss();
+            cache = built.css;
+            console.log(
+              `[dev-tailwind] ${(built.css.length / 1024).toFixed(0)} KB from ` +
+                `${built.files} files, ${built.candidates} classes`,
+            );
+          }
+          res.setHeader("content-type", "text/css; charset=utf-8");
+          res.setHeader("cache-control", "no-cache");
+          res.end(cache);
+        } catch (err) {
+          console.error("[dev-tailwind] build failed:", err);
+          res.statusCode = 500;
+          res.setHeader("content-type", "text/css; charset=utf-8");
+          res.end(`/* dev-tailwind failed: ${String(err)} */`);
+        }
+      });
+    },
+  };
+}
+
 // https://astro.build/config
 export default defineConfig({
   // Static output. Per-route SSR opt-in later via `export const prerender = false`
@@ -196,6 +250,6 @@ export default defineConfig({
     icon(),
   ],
   vite: {
-    plugins: [tailwindcss(), devLeadsApi(), devChatApi()],
+    plugins: [tailwindcss(), devTailwindFallback(), devLeadsApi(), devChatApi()],
   },
 });

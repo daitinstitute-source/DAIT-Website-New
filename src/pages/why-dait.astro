@@ -13,6 +13,7 @@ import ImageFeature from "../components/sections/ImageFeature.astro";
 import VisionMission from "../components/sections/VisionMission.astro";
 import LegacyGroup from "../components/sections/LegacyGroup.astro";
 import FounderStory from "../components/sections/FounderStory.astro";
+import Endorsements from "../components/sections/Endorsements.astro";
 import LeadershipTeam from "../components/sections/LeadershipTeam.astro";
 import CTABanner from "../components/sections/CTABanner.astro";
 import { siteConfig } from "../config/site";
@@ -98,6 +99,11 @@ const years = new Date().getFullYear() - g.established;
   <!-- FOUNDER STORY (DARK) -->
   <Section tone="dark">
     <FounderStory />
+  </Section>
+
+  <!-- ENDORSEMENTS · about the founder, not the institute (LIGHT) -->
+  <Section tone="white">
+    <Endorsements />
   </Section>
 
   <!-- LEADERSHIP TEAM (LIGHT) -->

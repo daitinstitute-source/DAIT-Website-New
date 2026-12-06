@@ -39,10 +39,7 @@ const nextBatch = siteConfig.display.showNextBatchDate && data.nextBatchDate
   : null;
 ---
 
-<a
-  href={programUrl(slug)}
-  class="card card--hover p-6 flex flex-col group"
->
+<article class="card card--hover p-6 flex flex-col group">
   <div class="flex items-center justify-between gap-3">
     <Badge tone="blue">{area?.short ?? data.area}</Badge>
     <span class="text-xs font-semibold uppercase tracking-wide text-ink-400">
@@ -50,8 +47,10 @@ const nextBatch = siteConfig.display.showNextBatchDate && data.nextBatchDate
     </span>
   </div>
 
-  <h3 class="mt-4 text-xl text-ink-900 group-hover:text-accent-600 transition-colors">
-    {data.title}
+  <h3 class="mt-4 text-xl text-ink-900 transition-colors group-hover:text-accent-600">
+    <a href={programUrl(slug)} class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500">
+      {data.title}
+    </a>
   </h3>
   <p class="mt-2 text-sm text-ink-500 leading-relaxed flex-1">{data.tagline}</p>
 
@@ -76,10 +75,28 @@ const nextBatch = siteConfig.display.showNextBatchDate && data.nextBatchDate
     }
   </dl>
 
-  <span
-    class="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-accent-600 group-hover:gap-2.5 transition-all"
-  >
-    View program
-    <Icon name="lucide:arrow-right" size={16} />
-  </span>
-</a>
+  {/* Two actions, not one. "View program" is the considered path; "Brochure"
+      is for the visitor who wants something to read later or to show a parent
+      — and it is the one that leaves us a phone number, so it gets the solid
+      button. The brochure opens the details form (BrochureDownload.astro),
+      which must be rendered once on any page using this card. */}
+  <div class="mt-6 flex items-center gap-2.5">
+    <a
+      href={programUrl(slug)}
+      class="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-border px-3 py-2.5 text-sm font-bold text-ink-600 transition-all hover:-translate-y-px hover:border-accent-500 hover:text-accent-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
+    >
+      View program
+    </a>
+    <button
+      type="button"
+      data-brochure-download
+      data-program={slug}
+      data-program-title={data.title}
+      aria-label={`Get the ${data.title} brochure`}
+      class="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-accent-500 px-3 py-2.5 text-sm font-bold text-white transition-all hover:-translate-y-px hover:bg-accent-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
+    >
+      Brochure
+      <Icon name="lucide:download" size={16} />
+    </button>
+  </div>
+</article>

@@ -1,0 +1,219 @@
+---
+/**
+ * Endorsements — personal endorsements of the founder, not of the institute.
+ *
+ * Renders only entries with `consent: true` in a production build. Entries
+ * awaiting consent appear on `npm run dev` so the layout can be reviewed, with
+ * a visible dev-only notice; `import.meta.env.DEV` is resolved at build time,
+ * so the unconsented ones are not merely hidden in production, they are not in
+ * the output at all.
+ *
+ * The whole section disappears when there is nothing cleared to publish — the
+ * same gate-on-content rule the brochure and instructors sections use, so the
+ * page never shows an empty "what people say" shell.
+ */
+import { Icon } from "astro-icon/components";
+import SectionLabel from "../ui/SectionLabel.astro";
+import { existingImage } from "../../lib/media";
+import {
+  endorsements,
+  endorsementGroups,
+  liveEndorsements,
+  splitQuote,
+  type Endorsement,
+} from "../../data/endorsements";
+
+interface Props {
+  heading?: string;
+  intro?: string;
+  onDark?: boolean;
+}
+const {
+  heading,
+  intro = "The institute has student results. Advisory work does not — you are buying someone's judgement, and the only honest evidence for that is the people who have watched it up close.",
+  onDark = false,
+} = Astro.props;
+
+const isDev = import.meta.env.DEV;
+const shown: Endorsement[] = isDev ? endorsements : liveEndorsements;
+const pending = isDev ? endorsements.filter((e) => !e.consent).length : 0;
+
+const featured = shown.find((e) => e.featured);
+const rest = shown.filter((e) => e !== featured);
+
+
+const defaultHeading = `Vouched for by the people who <span class="${onDark ? "text-orange-400" : "text-orange-500"}">taught and hired me</span>`;
+
+/** Initials for the avatar fallback (drops honorifics and bracket markers). */
+const initials = (name: string) =>
+  name
+    .replace(/[[\]—]/g, " ")
+    .replace(/prof\.?|dr\.?|mr\.?|mrs\.?/gi, "")
+    .trim()
+    .split(/\s+/)
+    .map((w) => w[0])
+    .filter((c) => /[A-Za-z]/.test(c ?? ""))
+    .slice(0, 2)
+    .join("")
+    .toUpperCase() || "—";
+
+const cardBase = onDark
+  ? "border-white/10 bg-white/5"
+  : "border-border bg-white shadow-sm";
+const nameCls = onDark ? "text-white" : "text-ink-900";
+const titleCls = onDark ? "text-white/60" : "text-ink-500";
+const quoteCls = onDark ? "text-white/80" : "text-ink-600";
+/**
+ * Marker-pen emphasis. Orange's approved decorative highlight role (BRAND.md
+ * §2) — a tinted underlay, never orange text, so it cannot read as a link.
+ *
+ * The bleed comes from a shadow spread rather than horizontal padding: padding
+ * would push the next character away, leaving a visible gap before a comma or
+ * full stop that follows a highlighted phrase. `box-decoration-break: clone`
+ * keeps both ends rounded when a phrase wraps across lines.
+ */
+const markCls = onDark
+  ? "rounded-[2px] bg-orange-400/20 font-bold text-white shadow-[0_0_0_3px_rgba(244,130,74,0.2)] [box-decoration-break:clone]"
+  : "rounded-[2px] bg-orange-100 font-bold text-ink-900 shadow-[0_0_0_3px_var(--color-orange-100)] [box-decoration-break:clone]";
+---
+
+{shown.length > 0 && (
+  <div id="endorsements">
+    <div class="max-w-2xl" data-reveal>
+      <SectionLabel onDark={onDark}>Endorsements</SectionLabel>
+      <h2
+        class={`mt-3 text-3xl sm:text-4xl ${nameCls}`}
+        set:html={heading ?? defaultHeading}
+      />
+      <p class={`mt-4 measure ${onDark ? "text-white/70" : "text-ink-500"}`}>{intro}</p>
+    </div>
+
+    {/* Who is speaking, at a glance — derived from the entries themselves. */}
+
+
+    {/* ── Featured endorsement — wide card, quote leads ── */}
+    {featured && (
+      <figure
+        class={`mt-10 rounded-3xl border p-7 sm:p-9 ${
+          onDark ? "border-orange-400/25 bg-white/[0.07]" : "border-border-blue bg-accent-50/50 shadow-sm"
+        }`}
+        data-reveal
+      >
+        <Icon
+          name="lucide:quote"
+          size={30}
+          class={onDark ? "text-orange-400/70" : "text-accent-500/50"}
+        />
+        <blockquote class={`mt-4 text-lg leading-relaxed sm:text-xl ${onDark ? "text-white/90" : "text-ink-900"}`}>
+          {splitQuote(featured.quote, featured.highlight).map((run) =>
+            run.hl ? <mark class={markCls}>{run.text}</mark> : <span>{run.text}</span>,
+          )}
+        </blockquote>
+        <figcaption class="mt-7 flex flex-wrap items-center gap-4 border-t pt-6" style={onDark ? "border-color:rgba(255,255,255,.12)" : "border-color:#E5E7EB"}>
+          {existingImage(featured.photo) ? (
+            <img
+              src={existingImage(featured.photo)}
+              alt={featured.name}
+              width="64"
+              height="64"
+              class="h-14 w-14 shrink-0 rounded-full object-cover"
+              loading="lazy"
+            />
+          ) : (
+            <span class={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-base font-black ${onDark ? "bg-white/10 text-white/80" : "bg-gradient-to-br from-accent-100 to-accent-50 text-accent-600"}`}>
+              {initials(featured.name)}
+            </span>
+          )}
+          <div class="min-w-0">
+            <p class={`font-bold leading-tight ${nameCls}`}>{featured.name}</p>
+            <p class={`mt-0.5 text-sm ${titleCls}`}>
+              {featured.title}{featured.org ? ` · ${featured.org}` : ""}
+            </p>
+            <p class={`mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold ${onDark ? "text-orange-300" : "text-accent-600"}`}>
+              <Icon name={endorsementGroups[featured.group].icon} size={13} />
+              {featured.relationship}
+            </p>
+          </div>
+          {featured.linkedin && (
+            <a
+              href={featured.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              class={`ml-auto inline-flex items-center gap-1.5 text-xs font-bold ${onDark ? "text-white/70 hover:text-white" : "text-accent-600 hover:text-accent-700"}`}
+            >
+              <Icon name="simple-icons:linkedin" size={14} />
+              Verify
+            </a>
+          )}
+        </figcaption>
+      </figure>
+    )}
+
+    {/* ── The rest — person leads, quote below ── */}
+    {rest.length > 0 && (
+      <div class="mt-6 grid gap-5 lg:grid-cols-2">
+        {rest.map((e, i) => (
+          <figure
+            class={`flex flex-col rounded-3xl border p-6 transition-all duration-250 hover:-translate-y-0.5 hover:shadow-lg ${cardBase}`}
+            data-reveal
+            data-reveal-delay={(i * 0.06).toString()}
+          >
+            <div class="flex items-start gap-4">
+              {existingImage(e.photo) ? (
+                <img
+                  src={existingImage(e.photo)}
+                  alt={e.name}
+                  width="56"
+                  height="56"
+                  class="h-12 w-12 shrink-0 rounded-full object-cover"
+                  loading="lazy"
+                />
+              ) : (
+                <span class={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-black ${onDark ? "bg-white/10 text-white/80" : "bg-gradient-to-br from-accent-100 to-accent-50 text-accent-600"}`}>
+                  {initials(e.name)}
+                </span>
+              )}
+              <div class="min-w-0 flex-1">
+                <p class={`font-bold leading-tight ${nameCls}`}>{e.name}</p>
+                <p class={`mt-0.5 text-sm ${titleCls}`}>
+                  {e.title}{e.org ? ` · ${e.org}` : ""}
+                </p>
+              </div>
+              {e.linkedin && (
+                <a
+                  href={e.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${e.name} on LinkedIn`}
+                  class={`shrink-0 ${onDark ? "text-white/50 hover:text-white" : "text-ink-400 hover:text-accent-600"}`}
+                >
+                  <Icon name="simple-icons:linkedin" size={16} />
+                </a>
+              )}
+            </div>
+
+            <p class={`mt-3 inline-flex items-center gap-1.5 text-xs font-semibold ${onDark ? "text-orange-300" : "text-accent-600"}`}>
+              <Icon name={endorsementGroups[e.group].icon} size={13} class="shrink-0" />
+              {e.relationship}
+            </p>
+
+            <blockquote class={`mt-4 text-sm leading-relaxed ${quoteCls}`}>
+              {splitQuote(e.quote, e.highlight).map((run) =>
+                run.hl ? <mark class={markCls}>{run.text}</mark> : <span>{run.text}</span>,
+              )}
+            </blockquote>
+          </figure>
+        ))}
+      </div>
+    )}
+  </div>
+)}
+
+{isDev && pending > 0 && (
+  <script is:inline define:vars={{ pending, total: shown.length }}>
+    console.warn(
+      `[endorsements] ${pending} of ${total} entries are sample text awaiting consent. ` +
+        "They render in dev only and are compiled out of production builds.",
+    );
+  </script>
+)}

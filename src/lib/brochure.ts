@@ -20,6 +20,33 @@
 
 export type BrochureLang = "en" | "mr";
 
+/**
+ * What is being downloaded: a language (the institute brochure) or a program
+ * slug (that course's own brochure).
+ */
+export type BrochureDoc = string;
+
+/**
+ * A doc id becomes part of a filesystem path, and it arrives from a form field
+ * the visitor controls. This is the only thing standing between that field and
+ * `assets/brochures/../../.env`, so it is deliberately a strict allowlist of
+ * characters rather than a blocklist of bad ones: no dots, no slashes, no
+ * backslashes, no encoded anything. Unrecognised input degrades to the English
+ * institute brochure rather than erroring, because a visitor who has just
+ * handed over their phone number should still get a PDF.
+ *
+ * Normalising happens at MINT time, so the signed token can only ever carry a
+ * value that has already passed through here.
+ */
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,80}$/;
+
+export function normaliseBrochureDoc(raw: unknown): BrochureDoc {
+  const v = typeof raw === "string" ? raw.trim().toLowerCase() : "";
+  if (v === "mr") return "mr";
+  if (v === "" || v === "en") return "en";
+  return SLUG_RE.test(v) ? v : "en";
+}
+
 /** Fifteen minutes: long enough to download, short enough to be worthless if shared. */
 const TTL_MS = 15 * 60 * 1000;
 
@@ -66,18 +93,20 @@ export const brochureSecret = (env: Record<string, string | undefined>): string 
 
 /** `<payload>.<signature>`, both base64url. */
 export async function mintBrochureToken(
-  lang: BrochureLang,
+  doc: BrochureDoc,
   secret: string,
 ): Promise<string> {
   if (!secret) return "";
-  const payload = b64url(enc.encode(JSON.stringify({ l: lang, e: Date.now() + TTL_MS })));
+  const payload = b64url(
+    enc.encode(JSON.stringify({ d: normaliseBrochureDoc(doc), e: Date.now() + TTL_MS })),
+  );
   const sig = await crypto.subtle.sign("HMAC", await key(secret), enc.encode(payload));
   return `${payload}.${b64url(new Uint8Array(sig))}`;
 }
 
 export interface TokenCheck {
   ok: boolean;
-  lang?: BrochureLang;
+  doc?: BrochureDoc;
   reason?: "missing" | "malformed" | "bad-signature" | "expired";
 }
 
@@ -105,22 +134,44 @@ export async function verifyBrochureToken(
   if (!valid) return { ok: false, reason: "bad-signature" };
 
   try {
-    const { l, e } = JSON.parse(new TextDecoder().decode(unb64url(payload)));
+    // `d` is the current field; `l` is read too so tokens minted before
+    // per-course brochures existed still resolve during the rollout window.
+    const { d, l, e } = JSON.parse(new TextDecoder().decode(unb64url(payload)));
     if (typeof e !== "number" || Date.now() > e) return { ok: false, reason: "expired" };
-    return { ok: true, lang: l === "mr" ? "mr" : "en" };
+    return { ok: true, doc: normaliseBrochureDoc(d ?? l) };
   } catch {
     return { ok: false, reason: "malformed" };
   }
 }
 
-/** The file on disk for each language. Outside public/ on purpose. */
+/** The institute brochure, per language. Outside public/ on purpose. */
 export const BROCHURE_FILES: Record<BrochureLang, string> = {
   en: "assets/brochures/dait-institute-brochure.pdf",
   mr: "assets/brochures/dait-institute-brochure-marathi.pdf",
 };
 
-/** What the browser should call the downloaded file. */
+/** What the browser should call the downloaded institute brochure. */
 export const BROCHURE_FILENAMES: Record<BrochureLang, string> = {
   en: "DAIT-Institute-Brochure.pdf",
   mr: "DAIT-Institute-Brochure-Marathi.pdf",
 };
+
+/**
+ * Where a course's own brochure lives. One file per program slug, dropped in
+ * beside the institute ones; `functions.includeFiles` in vercel.json already
+ * globs the whole folder, so a new PDF needs no config change.
+ *
+ * Safe to interpolate because `doc` has been through normaliseBrochureDoc.
+ */
+export const programBrochureFile = (doc: BrochureDoc): string =>
+  `assets/brochures/${doc}.pdf`;
+
+/** "data-analytics-course-sambhaji-nagar" → "DAIT-Data-Analytics-Course-Brochure.pdf" */
+export function programBrochureFilename(doc: BrochureDoc): string {
+  const words = doc
+    .replace(/-sambhaji-nagar$/, "")
+    .split("-")
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1));
+  return `DAIT-${words.join("-")}-Brochure.pdf`;
+}

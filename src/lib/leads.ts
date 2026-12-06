@@ -49,7 +49,11 @@ export interface LeadPayload {
   programInterest?: string;
   audienceType?: string;
   message?: string;
-  /** Set by the brochure form to request a download token: "en" | "mr". */
+  /**
+   * Set by the brochure form to request a download token. Either a language
+   * ("en" | "mr") for the institute brochure, or a program slug for that
+   * course's own. Normalised inside mintBrochureToken — never trusted raw.
+   */
   brochure?: string;
   company?: string; // honeypot
   source?: string; // page the form was submitted on (conversion page)
@@ -379,7 +383,7 @@ export async function handleLead(lead: LeadPayload, env: Env): Promise<LeadRespo
   // Only now, with the lead filed, is a download token issued.
   const brochureToken = lead.brochure
     ? await mintBrochureToken(
-        lead.brochure === "mr" ? "mr" : "en",
+        lead.brochure,
         brochureSecret(env as Record<string, string | undefined>),
       ).catch(() => "")
     : "";

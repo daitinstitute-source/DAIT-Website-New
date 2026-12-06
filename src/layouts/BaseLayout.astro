@@ -226,6 +226,11 @@ const metaPixel = trackingEnabled ? siteConfig.analytics.metaPixelId : "";
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
 
     <!-- Open Graph -->
+    {/* Dev only: Application Control blocks Tailwind's native scanner here, so
+        the normal pipeline emits no CSS. See scripts/dev-tailwind.mjs. This link
+        is compiled out of production builds. */}
+    {import.meta.env.DEV && <link rel="stylesheet" href="/__dev-tailwind.css" />}
+
     <meta property="og:site_name" content={siteConfig.name} />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={fullTitle} />

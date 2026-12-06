@@ -16,6 +16,7 @@ import Button from "../components/ui/Button.astro";
 import Hero from "../components/sections/Hero.astro";
 import PathSelector from "../components/sections/PathSelector.astro";
 import LegacyGroup from "../components/sections/LegacyGroup.astro";
+import EndorsementsSlider from "../components/sections/EndorsementsSlider.astro";
 import FounderStory from "../components/sections/FounderStory.astro";
 import AudienceSplit from "../components/sections/AudienceSplit.astro";
 import DaitDifference from "../components/sections/DaitDifference.astro";
@@ -25,6 +26,7 @@ import ProgramCard from "../components/sections/ProgramCard.astro";
 import CTABanner from "../components/sections/CTABanner.astro";
 import { siteConfig } from "../config/site";
 import { primaryCta } from "../data/navigation";
+import BrochureDownload from "../components/forms/BrochureDownload.astro";
 
 // Programs collection (empty until Phase 2 — everything degrades gracefully).
 const allPrograms = (await getCollection("programs")).filter(
@@ -103,6 +105,14 @@ const fmtDate = (d: Date) =>
   <!-- ── 7 · Why DAIT / Founder story (DARK) ──────────────── -->
   <Section tone="dark">
     <FounderStory />
+  </Section>
+
+  <!-- ── 7b · Endorsements of the founder (LIGHT) ─────────── -->
+  <!-- Social proof the institute cannot supply yet: there are no placed
+       alumni, so the proof is the standing of the people vouching for the
+       person running it. Renders nothing until an entry has consent. -->
+  <Section tone="surface">
+    <EndorsementsSlider />
   </Section>
 
   <!-- ── 8 · Featured programs (LIGHT) ────────────────────── -->
@@ -277,4 +287,6 @@ const fmtDate = (d: Date) =>
   <Section tone="surface">
     <CTABanner />
   </Section>
+  {/* Details form behind every ProgramCard's Brochure button. One per page. */}
+  <BrochureDownload lang="en" />
 </BaseLayout>

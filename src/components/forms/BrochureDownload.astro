@@ -61,6 +61,16 @@ const labelCls =
     <!-- Step 1: details -->
     <div data-brochure-step="form">
       <h2 id="brochure-download-title" class="pr-10 text-xl font-black text-ink-900" set:html={kw(g.title)} />
+      {/* Which course this request is for. Filled from the clicked button's
+          data-program-title and hidden again when the trigger is the general
+          brochure, so one dialog serves every card on the page. */}
+      <p
+        data-brochure-for
+        class="mt-2 hidden w-fit items-center gap-1.5 rounded-full bg-accent-50 px-3 py-1.5 text-xs font-bold text-accent-700"
+      >
+        <Icon name="lucide:book-open" size={13} />
+        <span data-brochure-for-label></span>
+      </p>
       <p class="mt-1.5 text-sm leading-relaxed text-ink-500">{g.intro}</p>
 
       <form class="mt-5 space-y-4" novalidate>
@@ -160,6 +170,18 @@ const labelCls =
      * needs a fresh token — the form is the only way through now.
      */
     const lang = dialog.dataset.lang === "mr" ? "mr" : "en";
+
+    /**
+     * Which brochure this open is for. A trigger carrying data-program asks for
+     * that course's PDF; anything else asks for the institute brochure. Set on
+     * each open, so one dialog serves every program card on the page.
+     *
+     * Only ever a hint: /api/leads normalises it before signing, and the file
+     * is chosen from the signed token, never from this value.
+     */
+    let doc: string = lang;
+    let courseTitle = "";
+
     const form = dialog.querySelector("form") as HTMLFormElement;
     const errorEl = dialog.querySelector("[data-brochure-error]") as HTMLElement;
     const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
@@ -227,8 +249,21 @@ const labelCls =
         dialog.close();
         return;
       }
-      if (!target.closest("[data-brochure-download]")) return;
+      const trigger = target.closest("[data-brochure-download]") as HTMLElement | null;
+      if (!trigger) return;
       e.preventDefault();
+
+      doc = trigger.dataset.program || lang;
+      courseTitle = trigger.dataset.programTitle || "";
+
+      const forEl = dialog.querySelector("[data-brochure-for]") as HTMLElement | null;
+      const forLabel = dialog.querySelector("[data-brochure-for-label]") as HTMLElement | null;
+      if (forEl && forLabel) {
+        if (courseTitle) forLabel.textContent = courseTitle;
+        forEl.classList.toggle("hidden", !courseTitle);
+        forEl.classList.toggle("inline-flex", Boolean(courseTitle));
+      }
+
       show("form");
       dialog.showModal();
       (form.elements.namedItem("name") as HTMLInputElement | null)?.focus();
@@ -261,14 +296,23 @@ const labelCls =
             name,
             email,
             phone,
-            programInterest: "general",
+            // A course brochure is a far stronger signal than a generic one —
+            // it says which program they want, so the lead lands in Brevo
+            // already qualified rather than as "general".
+            programInterest: courseTitle ? doc : "general",
             audienceType: String(fd.get("audienceType") ?? "other"),
-            message: "Downloaded the brochure PDF",
+            message: courseTitle
+              ? `Requested the ${courseTitle} brochure`
+              : "Downloaded the brochure PDF",
             company: String(fd.get("company") ?? ""), // honeypot — must stay empty
-            brochure: lang, // asks /api/leads for a download token
+            brochure: doc, // asks /api/leads for a download token
             ...engagement(),
             submittedAt: new Date().toISOString(),
-            extra: { form: "Brochure download", brochure_language: lang },
+            extra: {
+              form: courseTitle ? "Course brochure download" : "Brochure download",
+              brochure_language: lang,
+              ...(courseTitle ? { brochure_course: courseTitle } : {}),
+            },
           }),
         });
         if (!res.ok) throw new Error(`Request failed (${res.status})`);
@@ -283,8 +327,9 @@ const labelCls =
         try {
           const w = window as unknown as { dataLayer?: unknown[]; fbq?: (...a: unknown[]) => void };
           w.dataLayer = w.dataLayer || [];
-          w.dataLayer.push({ event: "generate_lead", lead_program: "brochure-download" });
-          w.fbq?.("track", "Lead", { content_name: "brochure-download" });
+          const label = courseTitle ? `brochure-${doc}` : "brochure-download";
+          w.dataLayer.push({ event: "generate_lead", lead_program: label });
+          w.fbq?.("track", "Lead", { content_name: label });
         } catch {
           /* analytics must never block the download */
         }

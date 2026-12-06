@@ -6,6 +6,7 @@ import SectionLabel from "../../components/ui/SectionLabel.astro";
 import Button from "../../components/ui/Button.astro";
 import ProgramCard from "../../components/sections/ProgramCard.astro";
 import { programAreas, primaryCta } from "../../data/navigation";
+import BrochureDownload from "../../components/forms/BrochureDownload.astro";
 
 const allPrograms = (await getCollection("programs")).filter((p) => !p.data.draft);
 
@@ -75,4 +76,6 @@ const programsByArea = programAreas.map((area) => ({
       ))}
     </div>
   </Section>
+  {/* Details form behind every ProgramCard's Brochure button. One per page. */}
+  <BrochureDownload lang="en" />
 </BaseLayout>

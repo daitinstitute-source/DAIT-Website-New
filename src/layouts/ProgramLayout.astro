@@ -25,6 +25,7 @@ import WhyDAIT from "../components/sections/WhyDAIT.astro";
 import ImageFeature from "../components/sections/ImageFeature.astro";
 import OtherCourses from "../components/sections/OtherCourses.astro";
 import EnquiryForm from "../components/forms/EnquiryForm.tsx";
+import BrochureDownload from "../components/forms/BrochureDownload.astro";
 
 interface Props {
   program: {
@@ -478,6 +479,9 @@ const defaultWhyDAIT = [
     </div>
   </div>
 </Section>
+
+{/* Details form behind the Brochure button on OtherCourses' ProgramCards. */}
+<BrochureDownload lang="en" />
 
 <slot />
 

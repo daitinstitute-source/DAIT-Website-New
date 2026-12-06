@@ -22,7 +22,8 @@ import {
   brochureSecret,
   BROCHURE_FILES,
   BROCHURE_FILENAMES,
-  type BrochureLang,
+  programBrochureFile,
+  programBrochureFilename,
 } from "../src/lib/brochure.js";
 
 interface Req {
@@ -69,21 +70,44 @@ export default async function handler(req: Req, res: Res): Promise<void> {
     return;
   }
 
-  // The language is taken from the SIGNED token, never from the query string —
-  // otherwise ?lang= would be a free file-selection parameter.
-  const chosen: BrochureLang = check.lang ?? (lang === "mr" ? "mr" : "en");
+  // Which document is taken from the SIGNED token, never from the query string
+  // — otherwise ?lang= would be a free file-selection parameter. The token's
+  // value was normalised when it was minted, so it cannot contain a path.
+  const doc = check.doc ?? (lang === "mr" ? "mr" : "en");
+  const isLang = doc === "en" || doc === "mr";
+
+  /**
+   * A course brochure when that course has one, the institute brochure when it
+   * does not. Per-course PDFs are being written one at a time, and a visitor
+   * who has just handed over their phone number should get something useful
+   * rather than an error for a file nobody has produced yet.
+   */
+  let path = isLang ? BROCHURE_FILES[doc as "en" | "mr"] : programBrochureFile(doc);
+  let filename = isLang ? BROCHURE_FILENAMES[doc as "en" | "mr"] : programBrochureFilename(doc);
 
   let pdf: Buffer;
   try {
-    pdf = readFileSync(join(process.cwd(), BROCHURE_FILES[chosen]));
-  } catch (err) {
-    console.error("[brochure] file missing:", BROCHURE_FILES[chosen], err);
-    res.status(500).json({ ok: false, error: "Brochure is unavailable right now." });
-    return;
+    pdf = readFileSync(join(process.cwd(), path));
+  } catch {
+    if (isLang) {
+      console.error("[brochure] institute file missing:", path);
+      res.status(500).json({ ok: false, error: "Brochure is unavailable right now." });
+      return;
+    }
+    console.log(`[brochure] no course PDF for "${doc}" — serving the institute brochure`);
+    path = BROCHURE_FILES.en;
+    filename = BROCHURE_FILENAMES.en;
+    try {
+      pdf = readFileSync(join(process.cwd(), path));
+    } catch (err) {
+      console.error("[brochure] fallback missing too:", path, err);
+      res.status(500).json({ ok: false, error: "Brochure is unavailable right now." });
+      return;
+    }
   }
 
   res.setHeader("Content-Type", "application/pdf");
-  res.setHeader("Content-Disposition", `attachment; filename="${BROCHURE_FILENAMES[chosen]}"`);
+  res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
   res.setHeader("Content-Length", String(pdf.length));
   // Never cached by a CDN or a shared proxy: the URL carries a credential.
   res.setHeader("Cache-Control", "private, no-store");
