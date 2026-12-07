@@ -190,9 +190,52 @@ confirm it is intentional, because they change what a first-time visitor sees.
 | `display.showLegalEntity` | `false` | "DAIT Education & Technologies Private Limited" hidden, including the privacy policy and the JSON-LD `legalName` |
 | `display.showFees` / `showNextBatchDate` | `false` | No fees or batch dates on program pages |
 
-Hiding fees is a real conversion trade-off: "digital marketing course fees in
-Sambhaji Nagar" is a high-intent query you cannot rank a page for without the
-word on the page. Worth revisiting after launch.
+### What hiding fees actually costs
+
+Checked on the live digital marketing page: the word "fee"/"fees" appears **15
+times**, but there is **no ₹ symbol and no number anywhere**. So the page is
+already about fees — it just never answers the question.
+
+Three possible costs, and only one of them is real:
+
+1. **Rich results — no cost.** Google **deprecated Course info structured data
+   in June 2025** and stopped reporting it in Search Console on 9 Sept 2025, so
+   the `offers`/`price` block would not produce a rich result even if it were
+   there. (Side note: the `CourseInstance` markup this site emits is for that
+   retired feature. Harmless and still valid schema.org, but it is no longer
+   earning anything in Google — do not spend time on it.)
+
+2. **Organic relevance — real but modest.** For "digital marketing course fees
+   in Sambhaji Nagar", a page that discusses fees without stating one partially
+   matches the query. It can rank, but a competitor page showing a number
+   answers the intent better.
+
+3. **Click-through and bounce — the real cost.** Someone searching "fees" who
+   lands on a page that says "book a counselling session to find out" usually
+   goes back to the results. That bounce is a worse signal than never ranking.
+
+### Why keeping them hidden is still defensible right now
+
+- **The GST question is unresolved** — the fee system has no GST handling and
+  you are waiting on your CA. Publishing "₹12,000" before you know whether that
+  is inclusive or +18% is a consumer-facing price claim you may have to retract.
+  **This alone justifies hiding fees through Friday.**
+- The page already promises "early-cohort pricing" and "flexible payment
+  options". A fixed public number undercuts the discretion a first batch needs.
+
+### Recommendation
+
+Launch Friday with fees hidden. Once the CA answers on GST, publish a **range**
+rather than an exact figure — "from ₹12,000" with a clear line on what is
+included and what is extra — and add a real answer to the existing "How do I
+find out the fees" FAQ. That captures the query without surrendering pricing
+flexibility. Set `showFees: true` only when the number is one you are willing to
+be held to.
+
+Current values sitting in frontmatter, unpublished: Digital Marketing ₹12,000 /
+₹24,000, Data Analytics ₹16,000 / ₹26,000, Software Development ₹18,000 /
+₹28,000. **Cloud and AI/ML have no fee set at all** — set them before flipping
+the flag, or those two pages will differ from the other three.
 
 ---
 
