@@ -21,6 +21,11 @@ export const getStaticPaths = (async () => {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+// Posts pass brandedTitle={false} below. Post headlines are already long and
+// descriptive, and appending " | DAIT Institute" pushed several past 90
+// characters — the brand was truncated away in results anyway, while eating
+// the words that earn the click. Programs, the homepage and the consulting
+// pages opt out for the same reason.
 // Substitute {year} once, here, so the meta title, the JSON-LD headline and
 // the visible H1 all read from the same resolved copy and cannot disagree.
 const d = resolvePostCopy(post).data;
@@ -81,6 +86,7 @@ const faqSchema: WithContext<FAQPage> | null = d.faqs.length
   description={d.description}
   canonicalPath={`/blog/${post.id}/`}
   ogType="article"
+  brandedTitle={false}
   ogImage={cover}
   keywords={d.tags}
   jsonLd={faqSchema ? [schema, faqSchema] : [schema]}

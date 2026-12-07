@@ -58,11 +58,43 @@ User-agent: Meta-ExternalAgent
 Disallow: /
 
 # ============================================================================
-# LIVE version (swap in at go-live):
+# LIVE version (swap in at go-live) — PICK ONE OF THE TWO OPTIONS BELOW.
+#
+# The Sitemap line must use the SAME host the site canonicalises to. That is
+# currently https://www.daitinstitute.com (non-www 308-redirects to www), so
+# the www form below is correct. If the primary domain in Vercel is ever
+# changed to non-www, change this line with it.
+#
+# ---------------------------------------------------------------------------
+# OPTION A — open to search engines, AI crawlers still blocked (RECOMMENDED)
+#
+# Keeps everything from "AI crawlers / answer engines" above exactly as it is,
+# and replaces ONLY the first "User-agent: * / Disallow: /" block with:
 #
 # User-agent: *
 # Allow: /
 # Disallow: /thank-you/
 #
-# Sitemap: https://daitinstitute.com/sitemap-index.xml
+# Sitemap: https://www.daitinstitute.com/sitemap-index.xml
+#
+# Google and Bing crawl normally; ChatGPT, Perplexity, Claude and the rest
+# stay out. This matches the standing instruction that the founder is not to
+# be associated with DAIT by AI engines until that is made public. Being
+# blocked from AI answer engines costs some citation visibility, so revisit it
+# once the founder is public.
+#
+# ---------------------------------------------------------------------------
+# OPTION B — open to everything, including AI crawlers
+#
+# Replace the ENTIRE file above with just:
+#
+# User-agent: *
+# Allow: /
+# Disallow: /thank-you/
+#
+# Sitemap: https://www.daitinstitute.com/sitemap-index.xml
+#
+# Do NOT pick this one while the founder is hidden: the site teaches AEO/GEO
+# and an AI crawler reading the pages is how the founder's name would surface
+# in an AI answer alongside DAIT.
 # ============================================================================
