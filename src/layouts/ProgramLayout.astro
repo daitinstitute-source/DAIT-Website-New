@@ -283,11 +283,11 @@ const defaultWhyDAIT = [
   <Section tone="white">
     <FacultyProfiles faculty={data.faculty ?? []} />
   </Section>
-) : (
+) : siteConfig.display.showFounder ? (
   <Section tone="dark" id="faculty">
     <FounderStory label="Your mentor" />
   </Section>
-)}
+) : null}
 
 <!-- CAREER OUTCOMES -->
 {/* The anchor lives on the Section, not on either child: the sticky nav links
