@@ -21,7 +21,10 @@ const hasPhone = Boolean(siteConfig.phone);
 // on the landing page. Rendered only when the CIN exists, so an incomplete
 // statutory notice never ships. See siteConfig.legal.
 const legal = siteConfig.legal;
-const showStatutory = Boolean(legal.cin);
+// Needs BOTH: a CIN to exist, so an incomplete notice never ships, and the
+// legal entity to be unhidden. Without the second condition this block would
+// quietly reinstate the company name the moment a CIN is filled in.
+const showStatutory = Boolean(legal.cin) && siteConfig.display.showLegalEntity;
 const grievanceEmail = legal.grievanceEmail || siteConfig.email;
 ---
 

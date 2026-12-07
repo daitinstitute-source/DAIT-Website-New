@@ -329,6 +329,20 @@ export const siteConfig = {
      * deleted, so restoring is one boolean and not a rewrite.
      */
     showFounder: false,
+    /**
+     * TEMPORARY - the registered company name is hidden at the owners
+     * request (7 Dec 2026). Set to true to restore it in both places it
+     * appears:
+     *   - legalName in the EducationalOrganization JSON-LD, which sits in
+     *     the head of EVERY page
+     *   - the "Who we are" paragraph on /privacy-policy/
+     *
+     * Note: a privacy policy is where a reader, or a regulator, looks to
+     * find which legal person is the Data Fiduciary under the DPDP Act
+     * 2023. While this is false the policy names only the trading name.
+     * Worth a view from whoever advises on compliance.
+     */
+    showLegalEntity: false,
     showFees: false,
     showNextBatchDate: false,
     // The B2B "For Companies" track is parked until the offering is settled.

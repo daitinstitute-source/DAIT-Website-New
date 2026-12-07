@@ -22,7 +22,9 @@ export function educationalOrganizationSchema(): WithContext<EducationalOrganiza
     "@type": "EducationalOrganization",
     "@id": `${siteConfig.url}/#organization`,
     name: siteConfig.name,
-    legalName: siteConfig.legalName,
+    // Omitted entirely rather than blanked: an empty legalName is a worse
+    // signal to a search engine than no legalName at all.
+    ...(siteConfig.display.showLegalEntity ? { legalName: siteConfig.legalName } : {}),
     url: siteConfig.url,
     logo: `${siteConfig.url}${siteConfig.logo.horizontalLight}`,
     image: `${siteConfig.url}${siteConfig.logo.ogImage}`,

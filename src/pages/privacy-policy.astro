@@ -28,16 +28,27 @@ const address = [
   updated="2026-09-23"
   intro="This policy explains what we collect when you enquire about a program, why we collect it, who we share it with, and the choices you have."
 >
+  {/* The registered company name is behind siteConfig.display.showLegalEntity.
+      While it is hidden this names only the trading entity — see the note on
+      that flag about what a privacy policy is normally expected to identify. */}
   <h2>Who we are</h2>
+  {siteConfig.display.showLegalEntity ? (
+    <p>
+      This website is operated by <strong>{siteConfig.legalName}</strong>, a company incorporated
+      in India and trading as <strong>DAIT Institute</strong> ("we", "us"). We run an IT training
+      institute in {centre.city}, {centre.state}.
+    </p>
+  ) : (
+    <p>
+      This website is operated by <strong>DAIT Institute</strong> ("we", "us"), an IT training
+      institute in {centre.city}, {centre.state}.
+    </p>
+  )}
   <p>
-    This website is operated by <strong>{siteConfig.legalName}</strong>, a company incorporated
-    in India and trading as <strong>DAIT Institute</strong> ("we", "us"). We run an IT training
-    institute in {centre.city}, {centre.state}.
-  </p>
-  <p>
-    For the purposes of India's Digital Personal Data Protection Act, 2023, the company is the
-    <strong>Data Fiduciary</strong> for the personal data described below — it decides why and
-    how that data is processed.
+    For the purposes of India's Digital Personal Data Protection Act, 2023,
+    {siteConfig.display.showLegalEntity ? " the company " : " DAIT Institute "}
+    is the <strong>Data Fiduciary</strong> for the personal data described below — it decides why
+    and how that data is processed.
   </p>
   {legal.cin && (
     <p>
