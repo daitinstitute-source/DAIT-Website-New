@@ -10,6 +10,7 @@ import { siteConfig, whatsappLink } from "../../config/site";
 import { canonicalUrl, absoluteUrl, programUrl } from "../../lib/seo";
 import { existingImage } from "../../lib/media";
 import { programAreas } from "../../data/navigation";
+import { resolvePostCopy, resolvePosts } from "../../lib/seo-year";
 
 export const getStaticPaths = (async () => {
   const posts = await getCollection("blog");
@@ -20,7 +21,9 @@ export const getStaticPaths = (async () => {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
-const d = post.data;
+// Substitute {year} once, here, so the meta title, the JSON-LD headline and
+// the visible H1 all read from the same resolved copy and cannot disagree.
+const d = resolvePostCopy(post).data;
 const url = canonicalUrl(`/blog/${post.id}/`);
 const cover = existingImage(d.image);
 const fmt = (date: Date) =>
@@ -31,7 +34,7 @@ const fmt = (date: Date) =>
 const promoPrograms = (await getCollection("programs"))
   .filter((p) => !p.data.draft)
   .sort((a, b) => a.data.order - b.data.order);
-const allPosts = (await getCollection("blog")).filter((p) => !p.data.draft);
+const allPosts = resolvePosts((await getCollection("blog")).filter((p) => !p.data.draft));
 const relatedPosts = allPosts
   .filter((p) => p.id !== post.id)
   .sort((a, b) => new Date(b.data.publishDate).getTime() - new Date(a.data.publishDate).getTime())

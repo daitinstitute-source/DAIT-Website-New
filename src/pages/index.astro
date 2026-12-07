@@ -27,6 +27,7 @@ import CTABanner from "../components/sections/CTABanner.astro";
 import { siteConfig } from "../config/site";
 import { primaryCta } from "../data/navigation";
 import BrochureDownload from "../components/forms/BrochureDownload.astro";
+import { resolvePosts } from "../lib/seo-year";
 
 // Programs collection (empty until Phase 2 — everything degrades gracefully).
 const allPrograms = (await getCollection("programs")).filter(
@@ -52,7 +53,7 @@ const upcoming = (siteConfig.display.showNextBatchDate ? allPrograms : [])
   )
   .slice(0, 5);
 
-const latestPosts = (await getCollection("blog"))
+const latestPosts = resolvePosts(await getCollection("blog"))
   .filter((p) => !p.data.draft)
   .sort(
     (a, b) =>

@@ -1,0 +1,54 @@
+# Rebuild the site on a schedule so the {year} tokens in blog titles move
+# forward on their own.
+#
+# WHY THIS EXISTS
+# The site is a static build (output: "static"). src/lib/seo-year.ts resolves
+# {year} when the site is BUILT, not when a visitor loads the page, so without
+# a periodic rebuild every blog title would keep whichever year was current at
+# the last deploy. That is the exact staleness the tokens were meant to remove.
+#
+# ONE-TIME SETUP (both steps are needed — until then this workflow no-ops):
+#   1. Vercel -> the DAIT project -> Settings -> Git -> Deploy Hooks.
+#      Create a hook named "seo-year-refresh" on branch `main`. Copy the URL.
+#   2. GitHub -> this repo -> Settings -> Secrets and variables -> Actions ->
+#      New repository secret, named VERCEL_DEPLOY_HOOK, pasted URL as value.
+#
+# The hook URL is a secret: anyone holding it can trigger deploys of this
+# project, so it must never be committed to the repo.
+#
+# SCHEDULE
+# Runs at 06:00 UTC on the 1st of each month. Monthly is deliberate: the year
+# only changes once, but a monthly ping also means the site is never more than
+# a month away from a fresh build, which keeps the rollover punctual without
+# burning deploys.
+
+name: Refresh SEO year
+
+on:
+  schedule:
+    # 06:00 UTC = 11:30 IST, on the 1st of every month.
+    - cron: "0 6 1 * *"
+  # Lets you trigger it by hand from the Actions tab to test the wiring.
+  workflow_dispatch:
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger a Vercel production rebuild
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::VERCEL_DEPLOY_HOOK is not set — skipping."
+            echo "Add the secret (see the comments at the top of this file)"
+            echo "or blog titles will keep the year of the last manual deploy."
+            exit 0
+          fi
+          echo "Triggering rebuild..."
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$HOOK")
+          echo "Vercel responded $code"
+          case "$code" in
+            2*) echo "Rebuild queued." ;;
+            *)  echo "::error::Deploy hook returned $code"; exit 1 ;;
+          esac

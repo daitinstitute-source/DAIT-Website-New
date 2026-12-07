@@ -9,8 +9,9 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Section from "../../components/ui/Section.astro";
 import HeroBackdrop from "../../components/sections/HeroBackdrop.astro";
 import { existingImage } from "../../lib/media";
+import { resolvePosts } from "../../lib/seo-year";
 
-const posts = (await getCollection("blog"))
+const posts = resolvePosts(await getCollection("blog"))
   .filter((p) => !p.data.draft)
   .sort(
     (a, b) =>
