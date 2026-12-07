@@ -1,0 +1,239 @@
+---
+/**
+ * OPTION E — a slow, continuous band of endorsements.
+ *
+ * Same mechanics as ToolsMarquee (duplicated track, translateX(-50%), masked
+ * edges, pauses on hover) but much slower, because this is prose to be read
+ * rather than logos to be glanced at. Nothing here autoplays in the sense WCAG
+ * 2.2.2 cares about: the motion stops on hover AND on keyboard focus, and
+ * reduced-motion users get a static wrapped grid instead.
+ *
+ * The portrait is a circle in the card header, not a full-height column. A tall
+ * portrait forces a tall card, and a tall card cannot sit quietly in a band.
+ *
+ * Cards are a fixed width so the loop distance is predictable, and stretch to a
+ * common height so the band has one clean baseline rather than a ragged edge.
+ */
+import SectionLabel from "../ui/SectionLabel.astro";
+import { existingImage } from "../../lib/media";
+import {
+  endorsements,
+  liveEndorsements,
+  endorsementInitials,
+  splitQuote,
+  type Endorsement,
+} from "../../data/endorsements";
+
+/**
+ * CONSENT GATE. Production ships only entries marked consent: true; dev shows
+ * everything so an unapproved entry can still be laid out. import.meta.env.DEV
+ * is a compile-time constant, so the held-back entries are not merely hidden —
+ * they are absent from the production bundle.
+ */
+const defaultItems: Endorsement[] = import.meta.env.DEV ? endorsements : liveEndorsements;
+
+interface Props {
+  items?: Endorsement[];
+  heading?: string;
+  intro?: string;
+}
+const { items = defaultItems } = Astro.props;
+
+/** Derived, never typed — a heading that disagrees with the data is a bug. */
+const words = ["No one", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+const count = words[items.length] ?? String(items.length);
+
+const {
+  heading = `Ask the people who have <span class="text-orange-500">watched him work</span>`,
+  intro = "DAIT is new. The person who runs it is not. These are the people who taught him, hired him, and worked alongside him — in their own words.",
+} = Astro.props;
+
+/**
+ * Two passes make the loop seamless. The second pass is decorative: screen
+ * readers and the accessibility tree should see each person exactly once.
+ */
+const loop = [...items, ...items];
+
+/**
+ * Pace the loop by content, not by a guessed duration. One card is ~27rem wide
+ * plus a 1.5rem gap; at roughly 26px a second the band reads as drifting rather
+ * than scrolling, whatever the endorsement count turns out to be.
+ */
+const CARD_PX = 27 * 16 + 24;
+const duration = Math.round((items.length * CARD_PX) / 26);
+---
+
+{items.length > 0 && (
+  <div id="endo-marquee" class="endo-band">
+    <div class="max-w-2xl" data-reveal>
+      <SectionLabel>Endorsements</SectionLabel>
+      <h2 class="mt-3 text-3xl text-ink-900 sm:text-4xl" set:html={heading} />
+      <p class="mt-4 measure text-ink-500">{intro}</p>
+    </div>
+
+    {/* Full-bleed: the band should run past the container, or it reads as a row
+        of cards that happens to move rather than as a continuous strip. */}
+    <div class="endo-bleed mt-10" data-reveal>
+      <div class="endo-mask overflow-hidden">
+        <ul class="endo-track flex w-max items-stretch" style={`--endo-duration:${duration}s`}>
+          {loop.map((e, i) => {
+            const clone = i >= items.length;
+            const photo = existingImage(e.photo);
+            return (
+              <li
+                class:list={["endo-card mx-3 w-[27rem] max-w-[85vw] shrink-0", clone && "endo-clone"]}
+                aria-hidden={clone ? "true" : undefined}
+                inert={clone ? true : undefined}
+              >
+                <figure class="flex h-full flex-col rounded-[1.5rem] border border-border bg-white p-7 shadow-sm">
+                  <figcaption class="flex items-center gap-4">
+                    {photo ? (
+                      <img
+                        src={photo}
+                        alt={clone ? "" : e.name}
+                        width="88"
+                        height="88"
+                        class="h-[5.5rem] w-[5.5rem] shrink-0 rounded-full object-cover object-top ring-4 ring-surface-50"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        class="flex h-[5.5rem] w-[5.5rem] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-100 to-accent-50 text-xl font-black text-accent-600 ring-4 ring-surface-50"
+                      >
+                        {endorsementInitials(e.name)}
+                      </span>
+                    )}
+                    <div class="min-w-0">
+                      <p class="text-lg font-black leading-tight text-ink-900">{e.name}</p>
+                      <p class="mt-0.5 text-sm leading-snug text-ink-500">
+                        {e.title}
+                        {e.org ? <span class="text-ink-400"> · {e.org}</span> : ""}
+                      </p>
+                    </div>
+                  </figcaption>
+
+                  <blockquote class="mt-6 border-t border-border pt-6 text-[0.9375rem] leading-[1.75] text-ink-900">
+                    {splitQuote(e.quote, e.highlight).map((run) =>
+                      run.hl ? (
+                        <mark class="rounded-[2px] bg-orange-100 font-bold text-ink-900 shadow-[0_0_0_3px_var(--color-orange-100)] [box-decoration-break:clone]">
+                          {run.text}
+                        </mark>
+                      ) : (
+                        <span>{run.text}</span>
+                      ),
+                    )}
+                  </blockquote>
+
+                  <p class="mt-auto pt-6 text-[0.7rem] font-bold uppercase tracking-wider text-accent-600">
+                    {e.relationship}
+                  </p>
+                </figure>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+
+    {/* The hint has to match the interaction the reader actually has: the band
+        drifts and pauses on a desktop, and is a swipe track on a phone. */}
+    <p class="mt-7 text-sm text-ink-500" data-reveal>
+      <span class="font-bold text-ink-900">{count} senior people</span> vouch for him
+      <span class="endo-hint-swipe"> — swipe to read</span>
+      <span class="endo-hint-hover"> — hover to pause</span>
+    </p>
+  </div>
+)}
+
+<style>
+  /* Break out of the section container so the strip runs edge to edge. */
+  .endo-bleed {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+  .endo-mask {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+  .endo-track {
+    animation: endo-drift var(--endo-duration, 90s) linear infinite;
+    will-change: transform;
+  }
+  @keyframes endo-drift {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      /* Exactly one pass. Spacing is a per-card margin, not a flex gap, so
+         every card occupies an identical unit and -50% lands precisely on the
+         duplicate. A gap leaves 2N-1 gaps for 2N cards and the loop jumps. */
+      transform: translateX(-50%);
+    }
+  }
+  /* Stop for a reader — pointer or keyboard. */
+  .endo-band:hover .endo-track,
+  .endo-band:focus-within .endo-track {
+    animation-play-state: paused;
+  }
+
+  .endo-hint-swipe {
+    display: none;
+  }
+  @media (max-width: 639px), (prefers-reduced-motion: reduce) {
+    .endo-hint-swipe {
+      display: inline;
+    }
+    .endo-hint-hover {
+      display: none;
+    }
+  }
+
+  /*
+   * Static fallback, shared by the two cases where drifting is wrong: a phone,
+   * where a 27rem card is wider than the screen and the reader would only ever
+   * see slivers of two cards; and reduced-motion, where it must not move at
+   * all. Both become a swipeable snap track.
+   *
+   * The duplicate pass exists only to make the loop seamless, so it is removed
+   * here — otherwise someone swiping reaches the end and finds the same five
+   * endorsements again.
+   */
+  @media (max-width: 639px), (prefers-reduced-motion: reduce) {
+    .endo-mask {
+      -webkit-mask-image: none;
+      mask-image: none;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .endo-mask::-webkit-scrollbar {
+      display: none;
+    }
+    .endo-track {
+      animation: none;
+      padding-inline: 0.5rem;
+    }
+    .endo-card {
+      scroll-snap-align: center;
+    }
+    .endo-clone {
+      display: none;
+    }
+  }
+
+  /* On a phone a card should fill the screen, not sit at a fixed 27rem. */
+  @media (max-width: 639px) {
+    .endo-card {
+      width: min(27rem, calc(100vw - 3rem));
+    }
+  }
+
+  /* Reduced motion on a wide screen: no bleed, no mask, just a plain track. */
+  @media (prefers-reduced-motion: reduce) and (min-width: 640px) {
+    .endo-bleed {
+      width: auto;
+      margin-inline: 0;
+    }
+  }
+</style>

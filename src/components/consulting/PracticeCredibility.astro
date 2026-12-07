@@ -30,6 +30,10 @@ import {
   practiceCredentials,
   consultingIndustries,
 } from "../../data/consulting";
+import { siteConfig } from "../../config/site";
+
+/** See siteConfig.display.showFounder — one switch for every founder surface. */
+const showFounder = siteConfig.display.showFounder;
 
 interface Props {
   service: string;
@@ -108,35 +112,41 @@ const cards = isTechnology
     </ul>
   </div>
 
-  <div class="mt-12 grid gap-6 lg:grid-cols-2" data-reveal>
+  {/* One column when the founder card is hidden, or the remaining card sits in
+      a half-width slot with a gap beside it. */}
+  <div class={`mt-12 grid gap-6 ${showFounder ? "lg:grid-cols-2" : ""}`} data-reveal>
     {/* The founder, deliberately brief. He leads the practice; the page is not
         about him, and his marketing titles are not the credential a technology
-        buyer is looking for. */}
-    <div class="flex items-start gap-4 rounded-2xl border border-border bg-surface-50 p-6">
-      <img
-        src={f.photo}
-        alt={`${f.name}, who leads DAIT's consulting practice`}
-        width="160"
-        height="160"
-        class="h-14 w-14 shrink-0 rounded-xl object-cover"
-        loading="lazy"
-      />
-      <div class="min-w-0">
-        <p class="text-sm font-black text-ink-900">Led by {f.name}</p>
-        <p class="mt-1 text-sm leading-relaxed text-ink-600">
-          Consulting partner for DAIT, with {f.experience} building marketing, pre-sales and
-          go-to-market functions across the USA, Asia, the Middle East and DACH. Alumnus of IIM
-          Raipur's Strategic CMO Programme.
-        </p>
-        <a
-          href="/business-consulting/#founder"
-          class="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-accent-500 transition-colors hover:text-accent-600"
-        >
-          Full background
-          <Icon name="lucide:arrow-right" size={15} />
-        </a>
+        buyer is looking for. Hidden with every other founder surface — note
+        this card holds the only link to /business-consulting/#founder, so the
+        two must be gated together or that link goes nowhere. */}
+    {showFounder && (
+      <div class="flex items-start gap-4 rounded-2xl border border-border bg-surface-50 p-6">
+        <img
+          src={f.photo}
+          alt={`${f.name}, who leads DAIT's consulting practice`}
+          width="160"
+          height="160"
+          class="h-14 w-14 shrink-0 rounded-xl object-cover"
+          loading="lazy"
+        />
+        <div class="min-w-0">
+          <p class="text-sm font-black text-ink-900">Led by {f.name}</p>
+          <p class="mt-1 text-sm leading-relaxed text-ink-600">
+            Consulting partner for DAIT, with {f.experience} building marketing, pre-sales and
+            go-to-market functions across the USA, Asia, the Middle East and DACH. Alumnus of IIM
+            Raipur's Strategic CMO Programme.
+          </p>
+          <a
+            href="/business-consulting/#founder"
+            class="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-accent-500 transition-colors hover:text-accent-600"
+          >
+            Full background
+            <Icon name="lucide:arrow-right" size={15} />
+          </a>
+        </div>
       </div>
-    </div>
+    )}
 
     {/* Named engagements cannot go on a public page — the owner's call, and the
         right one for work done under other firms. The pack is how a serious

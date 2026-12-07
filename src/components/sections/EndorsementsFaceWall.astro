@@ -1,0 +1,132 @@
+---
+/**
+ * OPTION C — "Face wall". Every face first, as one block of proof.
+ *
+ * A row of large overlapping portraits sits directly under the heading, before
+ * any quote. The claim "five senior people vouch for him" lands in under a
+ * second, without reading a word — which is what a visitor who is skimming
+ * actually does. The quotes follow in a staggered two-column list, each with a
+ * small matching face so the two halves stay connected.
+ *
+ * Trade-off: the overlap reads as a group, which is strong proof but weak
+ * individual billing — no single endorser gets a hero moment. Best when the
+ * COUNT and the seniority are the message. Weakest if one endorsement is far
+ * better than the rest and deserves top billing.
+ */
+import { Icon } from "astro-icon/components";
+import SectionLabel from "../ui/SectionLabel.astro";
+import { existingImage } from "../../lib/media";
+import {
+  endorsements as defaultItems,
+  endorsementInitials,
+  splitQuote,
+  type Endorsement,
+} from "../../data/endorsements";
+
+interface Props {
+  items?: Endorsement[];
+  heading?: string;
+  intro?: string;
+}
+const { items = defaultItems } = Astro.props;
+
+/**
+ * The count is derived, never typed. A heading that says "five" while the data
+ * holds six is the kind of error nobody notices until a visitor does.
+ */
+const words = ["No one", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+const count = words[items.length] ?? String(items.length);
+const noun = items.length === 1 ? "senior person vouches" : "senior people vouch";
+
+const {
+  heading = `<span class="text-orange-500">${count} ${noun}</span> for him`,
+  intro = "DAIT is new, so there is no alumni list to show you yet. What there is: the IIM faculty who taught him, the college that employed him, and the people he built businesses with — on the record, under their own names.",
+} = Astro.props;
+---
+
+{items.length > 0 && (
+  <div id="endo-facewall">
+    <div class="max-w-2xl" data-reveal>
+      <SectionLabel>Endorsements</SectionLabel>
+      <h2 class="mt-3 text-3xl text-ink-900 sm:text-4xl" set:html={heading} />
+      <p class="mt-4 measure text-ink-500">{intro}</p>
+    </div>
+
+    {/* The wall. Overlapping so it reads as one group, not a list. */}
+    <div class="mt-9 flex flex-wrap items-center gap-y-4" data-reveal>
+      <ul class="flex items-center">
+        {items.map((e, i) => (
+          <li class={i === 0 ? "" : "-ml-5 sm:-ml-6"} style={`z-index:${items.length - i}`}>
+            {existingImage(e.photo) ? (
+              <img
+                src={existingImage(e.photo)}
+                alt={e.name}
+                width="88"
+                height="88"
+                class="h-20 w-20 rounded-full object-cover object-top ring-4 ring-white sm:h-24 sm:w-24"
+                loading="lazy"
+              />
+            ) : (
+              <span class="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-accent-100 to-accent-50 text-lg font-black text-accent-600 ring-4 ring-white sm:h-24 sm:w-24">
+                {endorsementInitials(e.name)}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p class="ml-5 text-sm leading-relaxed text-ink-500">
+        <span class="font-bold text-ink-900">IIM faculty · founders · placement heads</span>
+        <br />
+        People who have seen the work up close.
+      </p>
+    </div>
+
+    {/* Quotes, staggered so the column edges do not line up like a table. */}
+    <div class="mt-11 grid gap-6 lg:grid-cols-2">
+      {items.map((e, i) => (
+        <figure
+          class={`flex flex-col rounded-[1.5rem] border border-border bg-white p-7 shadow-sm transition-all duration-250 hover:-translate-y-1 hover:shadow-lg ${
+            i % 2 === 1 ? "lg:mt-8" : ""
+          }`}
+          data-reveal
+          data-reveal-delay={(Math.min(i, 3) * 0.08).toString()}
+        >
+          <Icon name="lucide:quote" size={28} class="text-orange-200" />
+          <blockquote class="mt-4 text-[0.95rem] leading-[1.7] text-ink-900">
+            {splitQuote(e.quote, e.highlight).map((run) =>
+              run.hl ? (
+                <mark class="rounded-[2px] bg-orange-100 font-bold text-ink-900 shadow-[0_0_0_3px_var(--color-orange-100)] [box-decoration-break:clone]">
+                  {run.text}
+                </mark>
+              ) : (
+                <span>{run.text}</span>
+              ),
+            )}
+          </blockquote>
+          <figcaption class="mt-auto flex items-center gap-3.5 border-t border-border pt-5">
+            {existingImage(e.photo) ? (
+              <img
+                src={existingImage(e.photo)}
+                alt={e.name}
+                width="44"
+                height="44"
+                class="h-11 w-11 shrink-0 rounded-full object-cover object-top"
+                loading="lazy"
+              />
+            ) : (
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-100 to-accent-50 text-xs font-black text-accent-600">
+                {endorsementInitials(e.name)}
+              </span>
+            )}
+            <div class="min-w-0">
+              <p class="text-sm font-bold leading-tight text-ink-900">{e.name}</p>
+              <p class="mt-0.5 text-xs text-ink-500">
+                {e.title}{e.org ? <span class="text-ink-400"> · {e.org}</span> : ""}
+              </p>
+            </div>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+)}

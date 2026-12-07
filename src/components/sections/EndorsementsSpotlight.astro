@@ -1,0 +1,168 @@
+---
+/**
+ * OPTION A — "Spotlight". One endorsement at a time, portrait-led.
+ *
+ * The faces ARE the navigation: a strip of portraits under the quote, the
+ * active one in full colour and ringed, the rest dimmed. You cannot look at
+ * this section without looking at five faces, which is the point when the
+ * people vouching are the only proof the institute has.
+ *
+ * Trade-off against a slider: one quote is readable at a time, so each gets
+ * full attention and can be set large — but a visitor only sees the others if
+ * they interact. Best when the quotes are strong enough to reward the click.
+ *
+ * All state is CSS-driven through a data-active index on the root, so the
+ * markup for every endorsement ships and nothing depends on hydration order.
+ * With JS off, the first endorsement shows and the strip is inert.
+ */
+import { Icon } from "astro-icon/components";
+import SectionLabel from "../ui/SectionLabel.astro";
+import { existingImage } from "../../lib/media";
+import {
+  endorsements as defaultItems,
+  endorsementInitials,
+  splitQuote,
+  type Endorsement,
+} from "../../data/endorsements";
+
+interface Props {
+  items?: Endorsement[];
+  heading?: string;
+  intro?: string;
+}
+const {
+  items = defaultItems,
+  heading = `Ask the people who have <span class="text-orange-500">watched him work</span>`,
+  intro = "DAIT is new. The person who runs it is not. These are the people who taught him, hired him, and worked alongside him — in their own words.",
+} = Astro.props;
+---
+
+{items.length > 0 && (
+  <div id="endo-spotlight" data-spot>
+    <div class="max-w-2xl" data-reveal>
+      <SectionLabel>Endorsements</SectionLabel>
+      <h2 class="mt-3 text-3xl text-ink-900 sm:text-4xl" set:html={heading} />
+      <p class="mt-4 measure text-ink-500">{intro}</p>
+    </div>
+
+    <div class="mt-10 overflow-hidden rounded-[1.75rem] border border-border bg-white shadow-sm" data-reveal>
+      {items.map((e, i) => (
+        <div class="grid gap-0 md:grid-cols-[minmax(0,19rem)_1fr]" data-spot-panel={i} hidden={i !== 0}>
+          {/* Portrait — the biggest thing in the section, deliberately. */}
+          <div class="relative min-h-[16rem] bg-gradient-to-br from-accent-100 to-accent-50 md:min-h-[24rem]">
+            {existingImage(e.photo) ? (
+              <img
+                src={existingImage(e.photo)}
+                alt={e.name}
+                class="absolute inset-0 h-full w-full object-cover object-top"
+                loading="lazy"
+              />
+            ) : (
+              <span class="absolute inset-0 flex items-center justify-center text-5xl font-black text-accent-600/50">
+                {endorsementInitials(e.name)}
+              </span>
+            )}
+          </div>
+
+          <div class="flex flex-col justify-center p-7 sm:p-10">
+            <Icon name="lucide:quote" size={32} class="text-orange-200" />
+            <blockquote class="mt-5 text-lg leading-[1.7] text-ink-900 sm:text-xl">
+              {splitQuote(e.quote, e.highlight).map((run) =>
+                run.hl ? (
+                  <mark class="rounded-[2px] bg-orange-100 font-bold text-ink-900 shadow-[0_0_0_3px_var(--color-orange-100)] [box-decoration-break:clone]">
+                    {run.text}
+                  </mark>
+                ) : (
+                  <span>{run.text}</span>
+                ),
+              )}
+            </blockquote>
+            <div class="mt-7 border-t border-border pt-5">
+              <p class="font-bold text-ink-900">{e.name}</p>
+              <p class="mt-0.5 text-sm text-ink-500">
+                {e.title}{e.org ? <span class="text-ink-400"> · {e.org}</span> : ""}
+              </p>
+              <p class="mt-1.5 text-[0.7rem] font-bold uppercase tracking-wider text-accent-600">
+                {e.relationship}
+              </p>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    {/* The face strip. This is the navigation AND the social proof. */}
+    <div class="mt-7 flex flex-wrap items-center gap-3" data-reveal>
+      {items.map((e, i) => (
+        <button
+          type="button"
+          data-spot-btn={i}
+          aria-label={`Read what ${e.name} says`}
+          class="group relative rounded-full transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-500"
+        >
+          {existingImage(e.photo) ? (
+            <img
+              src={existingImage(e.photo)}
+              alt=""
+              width="64"
+              height="64"
+              class="h-16 w-16 rounded-full object-cover object-top transition-all"
+              loading="lazy"
+            />
+          ) : (
+            <span class="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-accent-100 to-accent-50 text-base font-black text-accent-600 transition-all">
+              {endorsementInitials(e.name)}
+            </span>
+          )}
+        </button>
+      ))}
+      <p class="ml-1 text-sm text-ink-500" data-spot-hint>
+        <span class="font-bold text-ink-900">{items.length} people</span> vouch for him — tap a face
+      </p>
+    </div>
+  </div>
+)}
+
+<style>
+  /* Inactive faces recede; the active one is full colour with a ring. */
+  [data-spot-btn] img,
+  [data-spot-btn] span {
+    opacity: 0.45;
+    filter: grayscale(1);
+  }
+  [data-spot-btn]:hover img,
+  [data-spot-btn]:hover span {
+    opacity: 0.8;
+    filter: grayscale(0.3);
+  }
+  [data-spot-btn][aria-current="true"] img,
+  [data-spot-btn][aria-current="true"] span {
+    opacity: 1;
+    filter: none;
+    box-shadow: 0 0 0 3px var(--color-orange-500);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-spot-btn] img,
+    [data-spot-btn] span {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    document.querySelectorAll<HTMLElement>("[data-spot]").forEach((root) => {
+      const panels = [...root.querySelectorAll<HTMLElement>("[data-spot-panel]")];
+      const btns = [...root.querySelectorAll<HTMLElement>("[data-spot-btn]")];
+      if (!panels.length || !btns.length) return;
+
+      const select = (i: number) => {
+        panels.forEach((p, k) => (p.hidden = k !== i));
+        btns.forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
+      };
+
+      btns.forEach((b, i) => b.addEventListener("click", () => select(i)));
+      select(0);
+    });
+  })();
+</script>

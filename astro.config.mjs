@@ -245,7 +245,7 @@ export default defineConfig({
     mdx(),
     sitemap({
       filter: (page) =>
-        !["/brochure/", "/thank-you/", "/verify/"].some((p) => page.includes(p)),
+        !["/brochure/", "/thank-you/", "/verify/", "/design/"].some((p) => page.includes(p)),
     }),
     icon(),
   ],

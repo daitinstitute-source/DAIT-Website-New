@@ -161,7 +161,7 @@ const schema: WithContext<ProfessionalService> = {
     "SAP advisory India",
     "technology vendor advisory",
   ]}
-  ogImage={f.photo}
+  ogImage={siteConfig.display.showFounder ? f.photo : undefined}
   jsonLd={[schema]}
 >
   {/* ── 1 · Hero (DARK) ─────────────────────────────────────
@@ -453,55 +453,60 @@ const schema: WithContext<ProfessionalService> = {
   </Section>
 
   <!-- ── 5 · About the founder (LIGHT) ────────────────────── -->
-  <Section tone="white" id="founder">
-    <div class="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14 lg:items-start">
-      <div class="relative mx-auto w-full max-w-sm lg:mx-0" data-reveal>
-        <img
-          src={f.photo}
-          alt={`${f.name} — founder, DAIT Business Consulting`}
-          width="1080"
-          height="1080"
-          loading="lazy"
-          class="aspect-[4/5] w-full rounded-3xl object-cover shadow-lg"
-        />
-      </div>
-
-      <div data-reveal data-reveal-delay="0.1">
-        <SectionLabel>About the founder</SectionLabel>
-        <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
-          Growth strategy backed by <span class="text-orange-500">real-world B2B experience</span>
-        </h2>
-        <p class="mt-4 text-sm font-semibold text-accent-600">{f.positioning}</p>
-
-        <div class="mt-5 space-y-4 measure text-ink-600">
-          {f.bio.map((p) => <p class="text-sm leading-relaxed">{p}</p>)}
+  {/* Hidden with every other founder surface - see
+      siteConfig.display.showFounder. The only inbound link to this
+      anchor is the card in PracticeCredibility, gated by the same flag. */}
+  {siteConfig.display.showFounder && (
+    <Section tone="white" id="founder">
+      <div class="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14 lg:items-start">
+        <div class="relative mx-auto w-full max-w-sm lg:mx-0" data-reveal>
+          <img
+            src={f.photo}
+            alt={`${f.name} — founder, DAIT Business Consulting`}
+            width="1080"
+            height="1080"
+            loading="lazy"
+            class="aspect-[4/5] w-full rounded-3xl object-cover shadow-lg"
+          />
         </div>
 
-        <div class="mt-7 grid gap-4 sm:grid-cols-2">
-          {
-            f.credentials.map((c) => (
-              <div class="rounded-2xl border border-border bg-surface-50 p-4">
-                <div class="flex items-center gap-3">
-                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-50 text-accent-600">
-                    <Icon name={c.icon} size={19} />
-                  </span>
-                  <div class="min-w-0">
-                    <p class="font-extrabold leading-tight text-ink-900">{c.value}</p>
-                    <p class="text-xs leading-snug text-ink-500">{c.label}</p>
+        <div data-reveal data-reveal-delay="0.1">
+          <SectionLabel>About the founder</SectionLabel>
+          <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
+            Growth strategy backed by <span class="text-orange-500">real-world B2B experience</span>
+          </h2>
+          <p class="mt-4 text-sm font-semibold text-accent-600">{f.positioning}</p>
+
+          <div class="mt-5 space-y-4 measure text-ink-600">
+            {f.bio.map((p) => <p class="text-sm leading-relaxed">{p}</p>)}
+          </div>
+
+          <div class="mt-7 grid gap-4 sm:grid-cols-2">
+            {
+              f.credentials.map((c) => (
+                <div class="rounded-2xl border border-border bg-surface-50 p-4">
+                  <div class="flex items-center gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-50 text-accent-600">
+                      <Icon name={c.icon} size={19} />
+                    </span>
+                    <div class="min-w-0">
+                      <p class="font-extrabold leading-tight text-ink-900">{c.value}</p>
+                      <p class="text-xs leading-snug text-ink-500">{c.label}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))
-          }
-        </div>
-        <div class="mt-8">
-          <Button href="#consultation" icon="lucide:arrow-right">
-            Discuss a consulting engagement
-          </Button>
+              ))
+            }
+          </div>
+          <div class="mt-8">
+            <Button href="#consultation" icon="lucide:arrow-right">
+              Discuss a consulting engagement
+            </Button>
+          </div>
         </div>
       </div>
-    </div>
-  </Section>
+    </Section>
+  )}
 
   <!-- ── Track record (LIGHT) — sits with the founder, because these
        are his figures rather than the practice's headline ─────── -->
@@ -606,7 +611,9 @@ const schema: WithContext<ProfessionalService> = {
         <ul class="mt-7 space-y-3">
           {
             [
-              "Founder-led — you talk to Amol, not an account manager",
+              siteConfig.display.showFounder
+                ? "Founder-led — you talk to Amol, not an account manager"
+                : "You talk to the people doing the work, not an account manager",
               "In person in " + centre.city + ", or online",
               "No obligation, and no pressure to commit",
             ].map((point) => (

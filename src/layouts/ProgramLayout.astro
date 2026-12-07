@@ -119,7 +119,11 @@ const proTools = Array.from(
 const navSections = [
   { id: "syllabus", label: "Curriculum" },
   ...(hasEligibility ? [{ id: "eligibility", label: "Who can join" }] : []),
-  { id: "faculty", label: hasFaculty ? "Faculty" : "Your mentor" },
+  // Only list the section that will actually render. With no faculty AND the
+  // founder hidden, nothing renders at #faculty, so the link must not appear.
+  ...(hasFaculty || siteConfig.display.showFounder
+    ? [{ id: "faculty", label: hasFaculty ? "Faculty" : "Your mentor" }]
+    : []),
   { id: "outcomes", label: "Career path" },
   { id: "career-support", label: "Career support" },
   { id: "why-dait", label: "Why DAIT" },

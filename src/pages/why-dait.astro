@@ -97,14 +97,22 @@ const years = new Date().getFullYear() - g.established;
   </Section>
 
   <!-- FOUNDER STORY (DARK) -->
-  <Section tone="dark">
-    <FounderStory />
-  </Section>
+  {/* Gated on the whole Section, not just its contents: an empty dark band
+      would still occupy the page and break the dark/light rhythm. */}
+  {siteConfig.display.showFounder && (
+    <Section tone="dark">
+      <FounderStory />
+    </Section>
+  )}
 
-  <!-- ENDORSEMENTS · about the founder, not the institute (LIGHT) -->
-  <Section tone="white">
-    <Endorsements />
-  </Section>
+  <!-- ENDORSEMENTS · about the founder, not the institute -->
+  {/* Gated with the founder. Every quote names him, so without his section
+      the page would carry five endorsements of a person it never introduces. */}
+  {siteConfig.display.showFounder && (
+    <Section tone="white">
+      <Endorsements />
+    </Section>
+  )}
 
   <!-- LEADERSHIP TEAM (LIGHT) -->
   <Section tone="surface">

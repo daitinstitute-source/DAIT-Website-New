@@ -67,89 +67,76 @@ export const endorsementGroups: Record<
 };
 
 /**
- * SAMPLES — every entry below is `consent: false`, so none of this reaches the
- * live site. They are here to show the layout and, more usefully, to model
- * what a strong endorsement looks like when you go and ask for one:
+ * The real endorsements, as the people themselves wrote them.
  *
- *   - it names something specific and checkable, not "great guy, hard worker"
- *   - it comes from a stated vantage point ("I taught him", "he reported to me")
- *   - it is short. Three sentences beats ten.
+ * Quotes are VERBATIM. Trim nothing but trailing whitespace and a missing full
+ * stop — an endorsement that has been tidied up is no longer the thing the
+ * person agreed to, and these are named people with employers.
  *
- * Replace the name/title/quote with the real thing and set consent: true.
+ * Order matters: the first entry leads the spotlight on the homepage, so the
+ * strongest institutional name goes first.
  */
 export const endorsements: Endorsement[] = [
   {
-    name: "[ IIM professor — their name ]",
-    title: "[ Professor of Marketing ]",
-    org: "[ IIM ——— ]",
-    relationship: "Taught me on the MBA programme at IIM",
+    name: "Himanshu Srivastava",
+    title: "Assistant Professor",
+    org: "IIM Raipur",
+    relationship: "Taught me on the Chief Marketing Officer Programme at IIM Raipur",
     group: "academia",
     quote:
-      "I have taught several hundred managers on this programme, and a small number of them argue with the data rather than the slide. Amol was one. He would come to a strategy class having already pulled the numbers apart, and the questions he asked were the ones I would have asked in year two of a consulting engagement, not week three of a course.",
-    highlight: ["argue with the data rather than the slide"],
-    photo: "/images/endorsements/iim-professor.jpg",
+      "I had the opportunity to engage with Amol during the Chief Marketing Officer Programme at IIM Raipur, where he distinguished himself through analytical rigour and strategic maturity. He consistently bridged conceptual frameworks with practical business application, contributing insights that reflected both industry depth and intellectual discipline. He possesses the strategic vision and leadership temperament to excel in senior marketing roles, and I am confident he will continue to make a significant impact in his field.",
+    highlight: ["analytical rigour and strategic maturity"],
+    photo: "/images/endorsements/himanshu-srivastava.jpg",
     featured: true,
-    consent: false,
+    consent: true,
   },
   {
-    name: "[ CIO — their name ]",
-    title: "[ Chief Information Officer ]",
-    org: "[ Company ——— ]",
-    relationship: "Worked with me on a digital transformation programme",
-    group: "technology",
-    quote:
-      "We had three integrator proposals and no honest way to compare them. Amol rewrote the scope from our side of the table, and two of the three quotes moved materially once they were answering the same question. He also told us where he thought we should not spend, which is not what you expect from someone being paid by the day.",
-    highlight: ["told us where he thought we should not spend"],
-    photo: "/images/endorsements/cio.jpg",
-    consent: false,
-  },
-  {
-    name: "[ CEO — their name ]",
-    title: "[ Founder & CEO ]",
-    org: "[ Company ——— ]",
-    relationship: "Client — B2B growth and go-to-market",
+    name: "Ashish Singh",
+    title: "Co-founder & CBO",
+    org: "ScatterPie Analytics",
+    relationship: "Worked with me at ScatterPie Analytics",
     group: "leadership",
     quote:
-      "Most marketing people show you a dashboard. Amol showed us which of our three products was quietly losing money on acquisition and argued we should stop selling it. We did. Revenue dipped for a quarter and margin has not looked back since.",
-    highlight: ["argued we should stop selling it"],
-    photo: "/images/endorsements/ceo.jpg",
-    consent: false,
+      "Amol is a rare blend of capability and character. In our time working together at ScatterPie Analytics, he earned trust through his dedication, maturity, and clarity of purpose. It has been a privilege to support his journey as he builds DAIT Institute, and I have no doubt he will make a meaningful impact. I endorse him wholeheartedly.",
+    highlight: ["a rare blend of capability and character"],
+    photo: "/images/endorsements/ashish-singh.jpg",
+    consent: true,
   },
   {
-    name: "[ IT head — their name ]",
-    title: "[ Head of IT ]",
-    org: "[ Company ——— ]",
-    relationship: "Partnered on cloud and DevOps advisory",
-    group: "technology",
-    quote:
-      "He is comfortable saying 'I don't know, let me find out' in front of a steering committee, and then actually coming back with the answer. In this industry that is rarer than it should be.",
-    highlight: ["actually coming back with the answer"],
-    photo: "/images/endorsements/it-head.jpg",
-    consent: false,
-  },
-  {
-    name: "[ DY Patil faculty — their name ]",
-    title: "[ Professor ]",
-    org: "[ DY Patil ——— ]",
-    relationship: "Faculty colleague — guest sessions and student mentoring",
+    name: "Ketki Ramavat",
+    title: "Assistant Professor",
+    org: "Lotus Business School",
+    relationship: "Worked with me when I ran admissions marketing at Lotus Business School",
     group: "academia",
     quote:
-      "Our students remember his sessions because he brings live campaign data and lets them get it wrong in the room. That is harder to prepare than a lecture, and it is the reason placement conversations go differently for the students who attended.",
-    highlight: ["lets them get it wrong in the room"],
-    photo: "/images/endorsements/dypatil-faculty.jpg",
-    consent: false,
+      "Amol served as our Digital Marketing Manager at Lotus Business School, leading the admission campaigns for our graduate and postgraduate programmes. He brought strategic clarity and disciplined execution to our outreach, strengthening our digital presence and supporting a measurable improvement in enquiry and enrolment quality. He is a dependable, results-oriented professional, and I would gladly recommend him.",
+    highlight: ["a measurable improvement in enquiry and enrolment quality"],
+    photo: "/images/endorsements/ketki-ramavat.jpg",
+    consent: true,
   },
   {
-    name: "[ IIM batchmate — their name ]",
-    title: "[ Their current role ]",
-    org: "[ Company ——— ]",
-    relationship: "IIM batchmate",
+    name: "Dheeraj Agrawal",
+    title: "Training & Placement Officer",
+    org: "Dr. D. Y. Patil College of Engineering & Technology",
+    relationship: "Placement officer during my engineering degree",
+    group: "academia",
+    quote:
+      "Amol was among the promising students at Dr. D. Y. Patil College of Engineering & Technology during his graduation years. He combined a strong work ethic with genuine curiosity and a positive attitude. He had the makings of a leader, and I am delighted to see him channel that into his professional journey. I recommend him wholeheartedly.",
+    highlight: ["He had the makings of a leader"],
+    photo: "/images/endorsements/dheeraj-agrawal.jpg",
+    consent: true,
+  },
+  {
+    name: "Anil Arya",
+    title: "Chief Marketing Officer",
+    org: "Group Intelmac",
+    relationship: "IIM Raipur batchmate — Chief Marketing Officer Programme",
     group: "peers",
     quote:
-      "Two years in the same study group. When a case had a number nobody could reconcile, the group waited for Amol to find it, and he usually did. He is also the person who told me honestly that my own business plan would not work, which I did not enjoy and should have listened to sooner.",
-    highlight: ["told me honestly that my own business plan would not work"],
-    photo: "/images/endorsements/iim-peer.jpg",
-    consent: false,
+      "Amol is a thoughtful and driven professional whom I had the pleasure of knowing through the CMO Programme at IIM Raipur. He combines strong strategic instincts with genuine integrity and ambition. Watching him build DAIT Institute, I have no doubt he will create real impact in the education and AI space. I endorse him wholeheartedly.",
+    highlight: ["strong strategic instincts with genuine integrity"],
+    photo: "/images/endorsements/anil-arya.jpg",
+    consent: true,
   },
 ];
 
@@ -183,3 +170,22 @@ export function splitQuote(
 
 /** The endorsements cleared for publication. */
 export const liveEndorsements = endorsements.filter((e) => e.consent);
+
+/**
+ * Avatar fallback initials. Drops honorifics and the bracket markers used by
+ * placeholder entries, so a half-filled entry still renders something sane.
+ */
+export function endorsementInitials(name: string): string {
+  return (
+    name
+      .replace(/[[\]—]/g, " ")
+      .replace(/prof\.?|dr\.?|mr\.?|mrs\.?/gi, "")
+      .trim()
+      .split(/\s+/)
+      .map((w) => w[0])
+      .filter((c) => /[A-Za-z]/.test(c ?? ""))
+      .slice(0, 2)
+      .join("")
+      .toUpperCase() || "—"
+  );
+}

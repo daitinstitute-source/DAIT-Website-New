@@ -31,7 +31,14 @@ const {
 // step that passes contrast on a light surface.
 const defaultHeading = `The family <span class="${onDark ? "text-orange-400" : "text-orange-500"}">behind DAIT</span>`;
 
-const team = siteConfig.group.leadership;
+/**
+ * The founder is filtered out while display.showFounder is false, rather than
+ * removed from the config — the rest of the family stays, and restoring him is
+ * the same one boolean that restores every other founder surface.
+ */
+const team = siteConfig.group.leadership.filter(
+  (m) => siteConfig.display.showFounder || !m.founder,
+);
 
 // Initials for the avatar fallback (drops honorifics like "Prof.").
 const initials = (name: string) =>

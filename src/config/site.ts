@@ -316,6 +316,19 @@ export const siteConfig = {
   // everywhere — no content edits needed. Both also gate the Course JSON-LD, so
   // structured data never advertises a price or date the page doesn't show.
   display: {
+    /**
+     * TEMPORARY - the founder is hidden across the site at his own request
+     * (7 Dec 2026). Set to true to bring every founder surface back at once:
+     *   - the "Meet the founder" section on / and /why-dait/
+     *   - the "Your mentor" block on program pages that have no faculty
+     *   - the "About the founder" section on /business-consulting/
+     *   - the "Led by ..." card in the consulting credibility block
+     *   - his entry in the leadership list on /why-dait/
+     *
+     * siteConfig.founder and the leadership entry are left intact rather than
+     * deleted, so restoring is one boolean and not a rewrite.
+     */
+    showFounder: false,
     showFees: false,
     showNextBatchDate: false,
     // The B2B "For Companies" track is parked until the offering is settled.
