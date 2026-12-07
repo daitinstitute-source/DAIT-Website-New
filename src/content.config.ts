@@ -128,6 +128,36 @@ const programs = defineCollection({
       items: z.array(z.string()),
       note: z.string().optional(), // optional source/disclaimer line
     })).default([]),
+    /**
+     * Per-program section headings.
+     *
+     * The section components ship generic headings ("Is this program right for
+     * you?") because they are shared by every program. A page competing on a
+     * local search term wants its own words in those H2s instead. Any key left
+     * out keeps the component's built-in heading, so this is purely additive
+     * and never affects the other program pages.
+     *
+     * Mark the accent-coloured phrase with {kw}...{/kw} — see src/lib/headings.ts.
+     */
+    headings: z
+      .object({
+        syllabus: z.string().optional(),       // "Pick the track that fits you"
+        eligibility: z.string().optional(),    // "Is this program right for you?"
+        jobRoles: z.string().optional(),       // "Roles this program opens up"
+        outcomes: z.string().optional(),       // "What you can achieve"
+        careerSupport: z.string().optional(),  // "360° career support"
+        whyDAIT: z.string().optional(),        // "How we train differently"
+        comparison: z.string().optional(),     // "What makes this program stand out?"
+        howYouLearn: z.string().optional(),    // "Learn by building, not just watching"
+        foundingCohort: z.string().optional(), // "No recycled testimonials..."
+        journey: z.string().optional(),        // "From first question to first project"
+        batches: z.string().optional(),        // "Pick a schedule that fits your week"
+        visit: z.string().optional(),          // "Visit our centre in Sambhaji Nagar"
+        faq: z.string().optional(),            // "Got questions? We have answers."
+        otherCourses: z.string().optional(),   // "Explore other courses"
+        finalCta: z.string().optional(),       // "Ready to launch your ... career?"
+      })
+      .default({}),
     featured: z.boolean().default(false), // shown on homepage
     order: z.number().default(99),
     draft: z.boolean().default(false),

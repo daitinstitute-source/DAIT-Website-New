@@ -10,6 +10,7 @@ import { Icon } from "astro-icon/components";
 import SectionLabel from "../ui/SectionLabel.astro";
 import Button from "../ui/Button.astro";
 import { siteConfig } from "../../config/site";
+import { accentHeading } from "../../lib/headings";
 
 interface Module {
   module: string;
@@ -27,8 +28,11 @@ interface Props {
   proFee?: string;
   batchOptions?: string[];
   primaryCtaLink?: string;
+  /** Per-program override; {kw}...{/kw} marks the accent phrase. */
+  heading?: string;
 }
 const {
+  heading,
   foundation,
   advanced = [],
   proTagline,
@@ -64,7 +68,9 @@ const tabBase =
   <div class="max-w-3xl" data-reveal>
     <SectionLabel>Curriculum</SectionLabel>
     <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
-      {hasAdvanced ? (
+      {heading ? (
+        <Fragment set:html={accentHeading(heading)} />
+      ) : hasAdvanced ? (
         <>Pick the track that <span class="text-orange-500">fits you</span></>
       ) : (
         <>Structured modules with <span class="text-orange-500">practical outcomes</span></>

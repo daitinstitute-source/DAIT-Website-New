@@ -7,6 +7,7 @@ import SectionLabel from "../components/ui/SectionLabel.astro";
 import Button from "../components/ui/Button.astro";
 import { programAreas, primaryCta } from "../data/navigation";
 import { siteConfig } from "../config/site";
+import { accentHeading } from "../lib/headings";
 import StickNav from "../components/sections/StickNav.astro";
 import ToolsMarquee from "../components/sections/ToolsMarquee.astro";
 import SyllabusTracks from "../components/sections/SyllabusTracks.astro";
@@ -71,12 +72,38 @@ interface Props {
         icon?: string;
       }>;
       careerOutcomes?: Array<{ category: string; items: string[]; note?: string }>;
+      /**
+       * Per-program section headings. Mirrors the `headings` object in
+       * content.config.ts; every key is optional and falls back to the
+       * component's own heading.
+       */
+      headings?: {
+        syllabus?: string;
+        eligibility?: string;
+        jobRoles?: string;
+        outcomes?: string;
+        careerSupport?: string;
+        whyDAIT?: string;
+        comparison?: string;
+        howYouLearn?: string;
+        foundingCohort?: string;
+        journey?: string;
+        batches?: string;
+        visit?: string;
+        faq?: string;
+        otherCourses?: string;
+        finalCta?: string;
+      };
     };
   };
 }
 
 const { program } = Astro.props;
 const data = program.data;
+// Per-program section headings. Any key left unset falls through to the
+// component's own generic heading, so this changes nothing for programs that
+// do not define it. See content.config.ts and src/lib/headings.ts.
+const h = data.headings ?? {};
 const area = programAreas.find((item) => item.slug === data.area);
 
 // Other programs for the "Explore other courses" slider.
@@ -253,6 +280,7 @@ const defaultWhyDAIT = [
 <!-- SYLLABUS (Foundation + optional Advanced/Upskill track) -->
 <Section tone="surface">
   <SyllabusTracks
+    heading={h.syllabus}
     foundation={data.syllabus}
     advanced={data.professionalTrack?.syllabus ?? []}
     proTagline={data.professionalTrack?.tagline}
@@ -271,6 +299,7 @@ const defaultWhyDAIT = [
 {hasEligibility && (
   <Section tone="white">
     <EligibilitySection
+      heading={h.eligibility}
       eligibility={data.eligibility ?? []}
       prerequisites={data.prerequisites ?? []}
       batchSize={data.batchSize}
@@ -298,10 +327,11 @@ const defaultWhyDAIT = [
       list, so nothing is blank while content catches up. */}
   {
     data.jobRoles?.length ? (
-      <JobRolesSlider roles={data.jobRoles} programTitle={data.title} />
+      <JobRolesSlider roles={data.jobRoles} programTitle={data.title} heading={h.jobRoles} />
     ) : (
       <OutcomesSection
         outcomes={[{ category: "Job Roles", items: data.outcomes || [] }]}
+        heading={h.outcomes}
       />
     )
   }
@@ -309,26 +339,30 @@ const defaultWhyDAIT = [
   {/* Skills and progression still render as cards beneath the slider. */}
   {data.careerOutcomes?.length ? (
     <div class="mt-14">
-      <OutcomesSection outcomes={data.careerOutcomes} hideHeading={Boolean(data.jobRoles?.length)} />
+      <OutcomesSection
+        outcomes={data.careerOutcomes}
+        hideHeading={Boolean(data.jobRoles?.length)}
+        heading={h.outcomes}
+      />
     </div>
   ) : null}
 </Section>
 
 <!-- 360° CAREER SUPPORT -->
 <Section tone="white" id="career-support">
-  <CareerSupport />
+  <CareerSupport heading={h.careerSupport} />
 </Section>
 
 <!-- WHY DAIT BENEFITS -->
 <Section tone="surface">
   {/* An empty array is truthy, so `||` never reached the defaults and the
       component fell through to its empty state. Check length. */}
-  <WhyDAIT benefits={data.whyDAIT?.length ? data.whyDAIT : defaultWhyDAIT} />
+  <WhyDAIT benefits={data.whyDAIT?.length ? data.whyDAIT : defaultWhyDAIT} heading={h.whyDAIT} />
 </Section>
 
 <!-- COMPARISON — what makes this program stand out -->
 <Section tone="white" id="compare">
-  <ProgramComparison programTitle={data.title} />
+  <ProgramComparison programTitle={data.title} heading={h.comparison} />
 </Section>
 
 <!-- HOW YOU'LL LEARN (image band) -->
@@ -336,7 +370,11 @@ const defaultWhyDAIT = [
   <ImageFeature image="/images/content/classroom.jpg" imageAlt="Hands-on, in-classroom learning at DAIT Institute" reverse icon="lucide:monitor-play">
     <SectionLabel>How you'll learn</SectionLabel>
     <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
-      Learn by <span class="text-orange-500">building</span>, not just watching
+      {h.howYouLearn ? (
+        <Fragment set:html={accentHeading(h.howYouLearn)} />
+      ) : (
+        <>Learn by <span class="text-orange-500">building</span>, not just watching</>
+      )}
     </h2>
     <p class="mt-4 text-ink-600 measure">
       Every module is hands-on: you practise on live projects with real tools, get feedback from your
@@ -362,18 +400,19 @@ const defaultWhyDAIT = [
   {hasTestimonials ? (
     <TestimonialCarousel testimonials={data.testimonials ?? []} />
   ) : (
-    <FoundingCohort primaryCtaLink={primaryCtaLink} />
+    <FoundingCohort primaryCtaLink={primaryCtaLink} heading={h.foundingCohort} />
   )}
 </Section>
 
 <!-- HOW TO JOIN — the five-step enrolment journey, identical for every program -->
 <Section tone="dark">
-  <EnrollmentJourney />
+  <EnrollmentJourney heading={h.journey} />
 </Section>
 
 <!-- BATCH ENROLLMENT -->
 <Section tone="surface">
   <BatchEnrollment
+    heading={h.batches}
     batchOptions={data.batchOptions}
     nextBatchDate={nextBatch}
     fee={data.fee}
@@ -389,7 +428,11 @@ const defaultWhyDAIT = [
       <div>
         <SectionLabel>Book a visit</SectionLabel>
         <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
-          Visit our centre <span class="text-orange-500">in Sambhaji Nagar</span>
+          {h.visit ? (
+            <Fragment set:html={accentHeading(h.visit)} />
+          ) : (
+            <>Visit our centre <span class="text-orange-500">in Sambhaji Nagar</span></>
+          )}
         </h2>
         <p class="mt-4 text-ink-600 measure">
           Meet the team, see the classroom, and get your questions answered in person — no obligation.
@@ -421,7 +464,13 @@ const defaultWhyDAIT = [
 <Section tone="surface" id="faq">
   <div class="max-w-3xl" data-reveal>
     <SectionLabel>Common questions</SectionLabel>
-    <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">Got questions? <span class="text-orange-500">We have answers.</span></h2>
+    <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
+      {h.faq ? (
+        <Fragment set:html={accentHeading(h.faq)} />
+      ) : (
+        <>Got questions? <span class="text-orange-500">We have answers.</span></>
+      )}
+    </h2>
   </div>
   <div class="mt-10 grid gap-4 lg:grid-cols-2">
     {data.faqs.map((faq, i) => (
@@ -440,7 +489,7 @@ const defaultWhyDAIT = [
 <!-- OTHER COURSES SLIDER -->
 {otherPrograms.length > 0 && (
   <Section tone="white">
-    <OtherCourses programs={otherPrograms} />
+    <OtherCourses programs={otherPrograms} heading={h.otherCourses} />
   </Section>
 )}
 
@@ -456,7 +505,11 @@ const defaultWhyDAIT = [
           Free · No obligation
         </span>
         <h2 class="mt-5 text-3xl sm:text-4xl lg:text-[2.7rem] font-black leading-[1.1] text-white">
-          Ready to launch your <span class="text-orange-300">{area?.label ?? "tech"}</span> career?
+          {h.finalCta ? (
+            <Fragment set:html={accentHeading(h.finalCta, "text-orange-300")} />
+          ) : (
+            <>Ready to launch your <span class="text-orange-300">{area?.label ?? "tech"}</span> career?</>
+          )}
         </h2>
         <p class="mt-4 text-white/85 measure">
           Book a free counselling call — we'll recommend the right track, batch, and fee plan for your

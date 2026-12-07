@@ -5,6 +5,13 @@
  */
 import { Icon } from "astro-icon/components";
 import SectionLabel from "../ui/SectionLabel.astro";
+import { accentHeading } from "../../lib/headings";
+
+interface Props {
+  /** Per-program override; {kw}...{/kw} marks the accent phrase. */
+  heading?: string;
+}
+const { heading } = Astro.props;
 
 const items = [
   { icon: "lucide:target", title: "Aptitude & Interview Training", desc: "Sharpen problem-solving and communication for interviews." },
@@ -20,7 +27,11 @@ const items = [
   <div class="max-w-2xl" data-reveal>
     <SectionLabel>Career support</SectionLabel>
     <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
-      <span class="text-orange-500">360°</span> career support
+      {heading ? (
+        <Fragment set:html={accentHeading(heading)} />
+      ) : (
+        <><span class="text-orange-500">360°</span> career support</>
+      )}
     </h2>
     <p class="mt-4 text-ink-500 measure">
       We don't stop at teaching skills. From your first mock interview to your job offer, we help you
