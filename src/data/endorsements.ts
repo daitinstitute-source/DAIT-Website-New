@@ -81,7 +81,7 @@ export const endorsements: Endorsement[] = [
     name: "Himanshu Srivastava",
     title: "Assistant Professor",
     org: "IIM Raipur",
-    relationship: "Taught me on the Chief Marketing Officer Programme at IIM Raipur",
+    relationship: "Teaches me on the Chief Marketing Officer Programme at IIM Raipur",
     group: "academia",
     quote:
       "Amol is a thoughtful and driven professional whom I had the pleasure of knowing through the CMO Programme at IIM Raipur. He combines strong strategic instincts with genuine integrity and ambition. Watching him build DAIT Institute, I have no doubt he will create real impact in the education and AI space. I endorse him wholeheartedly.",
