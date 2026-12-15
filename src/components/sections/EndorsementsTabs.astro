@@ -13,7 +13,8 @@
  *   · an explicit pause/play button, always visible once JS runs
  *   · pauses on hover, on focus anywhere inside, and while the tab is hidden
  *   · pauses when the section scrolls out of view
- *   · never starts at all under prefers-reduced-motion
+ *   · under prefers-reduced-motion it cuts instead of fading, and does not
+ *     smooth-scroll the pill rail
  * Panels crossfade in a single grid cell, so the card is as tall as the longest
  * quote and the page never jumps as it advances.
  *
@@ -51,12 +52,27 @@ const shown: Endorsement[] = isDev ? endorsements : liveEndorsements;
 
 const defaultHeading = `Ask the people who have <span class="text-orange-500">watched him work</span>`;
 
+/**
+ * Quotes run from about 330 to 530 characters. At a single type size the
+ * longest fills half again as many lines as the shortest, and because every
+ * panel shares one grid cell the card is sized to the longest — which left the
+ * four short ones adrift in white space. Stepping the size down as the quote
+ * grows lands them all within a line or two of each other.
+ */
+const quoteSize = (len: number) =>
+  len <= 360
+    ? "text-xl sm:text-[1.35rem] lg:text-[1.4rem]"
+    : len <= 450
+      ? "text-lg sm:text-[1.2rem] lg:text-[1.25rem]"
+      : "text-base sm:text-[1.05rem] lg:text-[1.12rem]";
+
 const cards = shown.map((e, i) => ({
   ...e,
   i,
   src: existingImage(e.photo),
   initials: endorsementInitials(e.name),
   runs: splitQuote(e.quote, e.highlight),
+  size: quoteSize(e.quote.length),
 }));
 
 const navBtn =
@@ -144,7 +160,7 @@ const navBtn =
             {/* QUOTE */}
             <div class="order-2 flex flex-col justify-center p-7 sm:p-10 lg:order-1 lg:p-12">
               <span aria-hidden="true" class="font-black leading-[0.7] text-orange-100 text-[80px] sm:text-[100px]">&#8221;</span>
-              <blockquote class="-mt-3 text-lg leading-[1.65] text-ink-900 sm:text-xl lg:text-[1.35rem]">
+              <blockquote class={`-mt-3 leading-[1.65] text-ink-900 lg:min-h-[19rem] ${c.size}`}>
                 {c.runs.map((r) =>
                   r.hl ? (
                     <mark class="bg-orange-100 text-ink-900 [box-decoration-break:clone] px-1 py-0.5 rounded">{r.text}</mark>
@@ -241,9 +257,11 @@ const navBtn =
   [data-endt][data-endt-paused="true"] .endt-ico-pause { display: none; }
   [data-endt][data-endt-paused="true"] .endt-ico-play { display: block; }
 
+  /* Reduced motion removes the movement, not the rotation — it still advances,
+     it just cuts rather than fades, and the pause button is always there. */
   @media (prefers-reduced-motion: reduce) {
     .endt-panel { transition: none; }
-    .endt-bar { animation: none !important; }
+    .endt-bar { transition: none; }
   }
 </style>
 
@@ -254,14 +272,20 @@ const navBtn =
     if (tabs.length < 2) return;
 
     const nav = root.querySelector<HTMLElement>("[data-endt-nav]");
+    const rail = root.querySelector<HTMLElement>(".endt-rail");
     const toggle = root.querySelector<HTMLButtonElement>("[data-endt-toggle]");
     const wait = Number(getComputedStyle(root).getPropertyValue("--endt-dur").replace(/[^0-9.]/g, "")) || 8000;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     let at = 0;
     let timer: number | null = null;
-    /** What the user asked for. Hover and friends suspend without changing it. */
-    let wanted = !calm.matches;
+    /**
+     * What the user asked for; hover and friends suspend without changing it.
+     * Reduced-motion no longer blocks advancing — it removes the crossfade and
+     * the smooth scroll instead, in the stylesheet. WCAG 2.2.2 is met by the
+     * pause button and the hover/focus suspends, not by refusing to move.
+     */
+    let wanted = true;
 
     const stop = () => {
       if (timer !== null) window.clearTimeout(timer);
@@ -285,7 +309,10 @@ const navBtn =
           // Restart the fill even when re-selecting the same pill.
           const bar = t.querySelector<HTMLElement>(".endt-bar");
           if (bar) { bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; }
-          t.scrollIntoView({ block: "nearest", inline: "center", behavior: calm.matches ? "auto" : "smooth" });
+          if (rail) {
+            const tr = t.getBoundingClientRect(), rr = rail.getBoundingClientRect();
+            rail.scrollBy({ left: tr.left - rr.left - (rr.width - tr.width) / 2, behavior: calm.matches ? "auto" : "smooth" });
+          }
           if (focusTab) t.focus();
         }
       });
@@ -321,9 +348,12 @@ const navBtn =
       run();
     });
 
-    // Suspend while the reader is engaged, or cannot see it.
-    root.addEventListener("pointerenter", stop);
-    root.addEventListener("pointerleave", run);
+    // Suspend while the reader is engaged, or cannot see it. Hover is scoped to
+    // the card: with the whole section as the target, a cursor left anywhere
+    // near the heading froze it, which just reads as broken.
+    const stage = root.querySelector<HTMLElement>(".endt-stage");
+    stage?.addEventListener("pointerenter", stop);
+    stage?.addEventListener("pointerleave", run);
     root.addEventListener("focusin", stop);
     root.addEventListener("focusout", (e) => {
       if (!root.contains(e.relatedTarget as Node)) run();
@@ -338,7 +368,6 @@ const navBtn =
     }
 
     // Swipe the stage on touch devices.
-    const stage = root.querySelector<HTMLElement>(".endt-stage");
     let x0: number | null = null;
     stage?.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
     stage?.addEventListener("touchend", (e) => {
@@ -348,7 +377,6 @@ const navBtn =
       if (Math.abs(dx) > 50) show(dx < 0 ? at + 1 : at - 1);
     }, { passive: true });
 
-    calm.addEventListener("change", () => { wanted = !calm.matches; run(); });
     run();
   });
 </script>
