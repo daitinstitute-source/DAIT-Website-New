@@ -460,6 +460,17 @@ const defaultWhyDAIT = [
   </div>
 </Section>
 
+<!-- LONG-FORM BODY — the MDX content of each program file, rendered here so
+     the page still closes on the FAQ, related courses and the CTA. Programs
+     with no body copy render nothing rather than an empty padded section. -->
+{Astro.slots.has("default") && (
+  <Section tone="white">
+    <article class="article mx-auto max-w-[720px]" data-reveal>
+      <slot />
+    </article>
+  </Section>
+)}
+
 <!-- FAQ SECTION -->
 <Section tone="surface" id="faq">
   <div class="max-w-3xl" data-reveal>
@@ -539,8 +550,6 @@ const defaultWhyDAIT = [
 
 {/* Details form behind the Brochure button on OtherCourses' ProgramCards. */}
 <BrochureDownload lang="en" />
-
-<slot />
 
 <!-- Shared audience controller: any [data-aud-btn] click toggles every
      [data-aud-show] element and syncs all toggles (top selector + syllabus tabs). -->
