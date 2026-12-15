@@ -16,7 +16,7 @@ import Button from "../components/ui/Button.astro";
 import Hero from "../components/sections/Hero.astro";
 import PathSelector from "../components/sections/PathSelector.astro";
 import LegacyGroup from "../components/sections/LegacyGroup.astro";
-import EndorsementsMarquee from "../components/sections/EndorsementsMarquee.astro";
+import EndorsementsTabs from "../components/sections/EndorsementsTabs.astro";
 import FounderStory from "../components/sections/FounderStory.astro";
 import AudienceSplit from "../components/sections/AudienceSplit.astro";
 import DaitDifference from "../components/sections/DaitDifference.astro";
@@ -120,7 +120,7 @@ const fmtDate = (d: Date) =>
       hidden the page would praise someone it never introduces. */}
   {siteConfig.display.showFounder && (
     <Section tone="surface">
-      <EndorsementsMarquee />
+      <EndorsementsTabs />
     </Section>
   )}
 

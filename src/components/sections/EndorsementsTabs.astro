@@ -1,0 +1,354 @@
+---
+/**
+ * EndorsementsTabs — endorsements as a tabbed, auto-advancing stage.
+ *
+ * A pill per person (portrait + name + organisation) acts as the selector;
+ * below it one wide card splits into the quote on the left and the portrait on
+ * a tinted panel on the right.
+ *
+ * ── WHY AUTOPLAY IS SAFE HERE ─────────────────────────────────────────────
+ * EndorsementsSlider deliberately has no autoplay, on the grounds that a quote
+ * sliding away mid-sentence fails WCAG 2.2.2. That objection is to UNSTOPPABLE
+ * motion, and every escape hatch the success criterion asks for is wired up:
+ *   · an explicit pause/play button, always visible once JS runs
+ *   · pauses on hover, on focus anywhere inside, and while the tab is hidden
+ *   · pauses when the section scrolls out of view
+ *   · never starts at all under prefers-reduced-motion
+ * Panels crossfade in a single grid cell, so the card is as tall as the longest
+ * quote and the page never jumps as it advances.
+ *
+ * ── CONSENT GATE ──────────────────────────────────────────────────────────
+ * Same rule as every other endorsement component: entries without sign-off
+ * render on `npm run dev` only and are compiled out of production builds.
+ *
+ * Quotes stay VERBATIM — see the note in data/endorsements.ts.
+ */
+import { Icon } from "astro-icon/components";
+import SectionLabel from "../ui/SectionLabel.astro";
+import { existingImage } from "../../lib/media";
+import {
+  endorsements,
+  liveEndorsements,
+  splitQuote,
+  endorsementInitials,
+  type Endorsement,
+} from "../../data/endorsements";
+
+interface Props {
+  heading?: string;
+  intro?: string;
+  /** Milliseconds each endorsement holds before advancing. */
+  interval?: number;
+}
+const {
+  heading,
+  intro = "DAIT is new. The person who runs it is not. These are the people who taught him, hired him, and worked alongside him — in their own words.",
+  interval = 8000,
+} = Astro.props;
+
+const isDev = import.meta.env.DEV;
+const shown: Endorsement[] = isDev ? endorsements : liveEndorsements;
+
+const defaultHeading = `Ask the people who have <span class="text-orange-500">watched him work</span>`;
+
+const cards = shown.map((e, i) => ({
+  ...e,
+  i,
+  src: existingImage(e.photo),
+  initials: endorsementInitials(e.name),
+  runs: splitQuote(e.quote, e.highlight),
+}));
+
+const navBtn =
+  "flex h-11 w-11 items-center justify-center rounded-full border border-border bg-white text-ink-600 transition-colors hover:border-accent-500 hover:text-accent-500";
+---
+
+{cards.length > 0 && (
+  <div id="endorsements-tabs" data-endt style={`--endt-dur:${interval}ms`}>
+    {/* Heading left, transport controls right. */}
+    <div class="flex flex-col gap-7 sm:flex-row sm:items-end sm:justify-between" data-reveal>
+      <div class="max-w-2xl">
+        <SectionLabel>Endorsements</SectionLabel>
+        <h2 class="mt-3 text-3xl text-ink-900 sm:text-4xl" set:html={heading ?? defaultHeading} />
+        <p class="mt-4 measure text-ink-500">{intro}</p>
+      </div>
+
+      {/* Hidden until JS runs: without it these buttons do nothing. */}
+      <div class="flex shrink-0 items-center gap-2" data-endt-nav hidden>
+        <button type="button" data-endt-prev aria-label="Previous endorsement" class={navBtn}>
+          <Icon name="lucide:arrow-left" size={18} />
+        </button>
+        <button
+          type="button"
+          data-endt-toggle
+          aria-label="Pause endorsements"
+          class={`${navBtn} !border-accent-500 !text-accent-500`}
+        >
+          <Icon name="lucide:pause" size={18} class="endt-ico-pause" />
+          <Icon name="lucide:play" size={18} class="endt-ico-play" />
+        </button>
+        <button type="button" data-endt-next aria-label="Next endorsement" class={navBtn}>
+          <Icon name="lucide:arrow-right" size={18} />
+        </button>
+      </div>
+    </div>
+
+    {/* ── TAB ROW ── scrolls horizontally on narrow screens. */}
+    <div
+      class="endt-rail mt-10 -mx-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6"
+      data-reveal
+    >
+      <div class="flex w-max gap-3" role="tablist" aria-label="People who endorse DAIT's founder">
+        {cards.map((c) => (
+          <button
+            type="button"
+            role="tab"
+            id={`endt-tab-${c.i}`}
+            aria-controls={`endt-panel-${c.i}`}
+            aria-selected={c.i === 0 ? "true" : "false"}
+            tabindex={c.i === 0 ? 0 : -1}
+            data-endt-tab={c.i}
+            class="endt-tab relative flex items-center gap-3 overflow-hidden rounded-full border border-border bg-white py-2 pl-2 pr-5 text-left transition-colors"
+          >
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-50 text-[11px] font-black text-accent-600">
+              {c.src ? (
+                <img src={c.src} alt="" width="36" height="36" loading="lazy" decoding="async" class="h-full w-full object-cover" />
+              ) : (
+                c.initials
+              )}
+            </span>
+            <span class="min-w-0">
+              <span class="block truncate text-sm font-bold text-ink-900">{c.name}</span>
+              {c.org && <span class="block truncate text-xs text-ink-500">{c.org}</span>}
+            </span>
+            {/* Fills over one interval, so the advance is never a surprise. */}
+            <span aria-hidden="true" class="endt-bar absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-orange-500"></span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    {/* ── STAGE ── every panel shares one grid cell, so height is the tallest. */}
+    <div class="endt-stage mt-6 grid" data-reveal>
+      {cards.map((c) => (
+        <div
+          role="tabpanel"
+          id={`endt-panel-${c.i}`}
+          aria-labelledby={`endt-tab-${c.i}`}
+          data-endt-panel={c.i}
+          aria-hidden={c.i === 0 ? "false" : "true"}
+          inert={c.i !== 0}
+          class="endt-panel col-start-1 row-start-1"
+        >
+          <div class="grid overflow-hidden rounded-[28px] border border-border bg-white shadow-xl lg:grid-cols-[1.12fr_0.88fr]">
+            {/* QUOTE */}
+            <div class="order-2 flex flex-col justify-center p-7 sm:p-10 lg:order-1 lg:p-12">
+              <span aria-hidden="true" class="font-black leading-[0.7] text-orange-100 text-[80px] sm:text-[100px]">&#8221;</span>
+              <blockquote class="-mt-3 text-lg leading-[1.65] text-ink-900 sm:text-xl lg:text-[1.35rem]">
+                {c.runs.map((r) =>
+                  r.hl ? (
+                    <mark class="bg-orange-100 text-ink-900 [box-decoration-break:clone] px-1 py-0.5 rounded">{r.text}</mark>
+                  ) : (
+                    <Fragment>{r.text}</Fragment>
+                  ),
+                )}
+              </blockquote>
+
+              <div class="mt-7 border-t border-border pt-6">
+                <p class="text-base font-black text-ink-900">{c.name}</p>
+                <p class="mt-0.5 text-sm text-ink-500">
+                  {c.title}{c.org ? `, ${c.org}` : ""}
+                </p>
+                <p class="mt-4 inline-flex items-center gap-2 rounded-full bg-accent-50 px-3 py-1.5 text-xs font-bold text-accent-600">
+                  <Icon name="lucide:link-2" size={13} />
+                  {c.relationship}
+                </p>
+                {c.linkedin && (
+                  <a
+                    href={c.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="ml-2 inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-bold text-ink-600 transition-colors hover:border-accent-500 hover:text-accent-500"
+                  >
+                    <Icon name="simple-icons:linkedin" size={12} />
+                    Verify
+                  </a>
+                )}
+              </div>
+            </div>
+
+            {/* PORTRAIT */}
+            <div class="order-1 relative min-h-[240px] bg-accent-50 sm:min-h-[300px] lg:order-2 lg:min-h-full">
+              {c.src ? (
+                <img
+                  src={c.src}
+                  alt={`${c.name}, ${c.title}${c.org ? `, ${c.org}` : ""}`}
+                  width="600"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
+                  class="absolute inset-0 h-full w-full object-cover object-top"
+                />
+              ) : (
+                <span class="absolute inset-0 flex items-center justify-center text-5xl font-black text-accent-500/35">
+                  {c.initials}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    {/* With no JS the tabs cannot switch, so show every quote stacked. */}
+    <noscript>
+      <style>
+        .endt-rail { display: none; }
+        .endt-stage { display: block; }
+        .endt-panel { opacity: 1 !important; margin-bottom: 1.5rem; }
+      </style>
+    </noscript>
+  </div>
+)}
+
+<style>
+  .endt-rail { scrollbar-width: none; }
+  .endt-rail::-webkit-scrollbar { display: none; }
+
+  .endt-tab[aria-selected="true"] {
+    border-color: var(--color-accent-500);
+    background: var(--color-accent-50);
+  }
+  .endt-tab[aria-selected="false"]:hover { border-color: var(--color-border-blue); }
+
+  /* Only the active pill fills, and only while actually playing. */
+  .endt-tab[aria-selected="true"] .endt-bar {
+    animation: endt-fill var(--endt-dur, 8000ms) linear forwards;
+  }
+  [data-endt][data-endt-paused="true"] .endt-bar { animation-play-state: paused; }
+  @keyframes endt-fill { to { transform: scaleX(1); } }
+
+  .endt-panel {
+    transition: opacity 450ms ease;
+  }
+  .endt-panel[aria-hidden="true"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Toggle shows one icon at a time; paused swaps pause for play. */
+  .endt-ico-play { display: none; }
+  [data-endt][data-endt-paused="true"] .endt-ico-pause { display: none; }
+  [data-endt][data-endt-paused="true"] .endt-ico-play { display: block; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .endt-panel { transition: none; }
+    .endt-bar { animation: none !important; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-endt]").forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-endt-tab]"));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-endt-panel]"));
+    if (tabs.length < 2) return;
+
+    const nav = root.querySelector<HTMLElement>("[data-endt-nav]");
+    const toggle = root.querySelector<HTMLButtonElement>("[data-endt-toggle]");
+    const wait = Number(getComputedStyle(root).getPropertyValue("--endt-dur").replace(/[^0-9.]/g, "")) || 8000;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    let at = 0;
+    let timer: number | null = null;
+    /** What the user asked for. Hover and friends suspend without changing it. */
+    let wanted = !calm.matches;
+
+    const stop = () => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = null;
+      root.dataset.endtPaused = "true";
+    };
+    const run = () => {
+      stop();
+      if (!wanted) return;
+      root.dataset.endtPaused = "false";
+      timer = window.setTimeout(() => show(at + 1), wait);
+    };
+
+    function show(next: number, focusTab = false) {
+      at = (next + tabs.length) % tabs.length;
+      tabs.forEach((t, i) => {
+        const on = i === at;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+        if (on) {
+          // Restart the fill even when re-selecting the same pill.
+          const bar = t.querySelector<HTMLElement>(".endt-bar");
+          if (bar) { bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; }
+          t.scrollIntoView({ block: "nearest", inline: "center", behavior: calm.matches ? "auto" : "smooth" });
+          if (focusTab) t.focus();
+        }
+      });
+      panels.forEach((p, i) => {
+        const on = i === at;
+        p.setAttribute("aria-hidden", on ? "false" : "true");
+        if (on) p.removeAttribute("inert");
+        else p.setAttribute("inert", "");
+      });
+      run();
+    }
+
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => { show(i); });
+      t.addEventListener("keydown", (e: KeyboardEvent) => {
+        const go =
+          e.key === "ArrowRight" ? at + 1 :
+          e.key === "ArrowLeft" ? at - 1 :
+          e.key === "Home" ? 0 :
+          e.key === "End" ? tabs.length - 1 : null;
+        if (go === null) return;
+        e.preventDefault();
+        show(go, true);
+      });
+    });
+
+    if (nav) nav.hidden = false;
+    root.querySelector("[data-endt-prev]")?.addEventListener("click", () => show(at - 1));
+    root.querySelector("[data-endt-next]")?.addEventListener("click", () => show(at + 1));
+    toggle?.addEventListener("click", () => {
+      wanted = !wanted;
+      toggle.setAttribute("aria-label", wanted ? "Pause endorsements" : "Play endorsements");
+      run();
+    });
+
+    // Suspend while the reader is engaged, or cannot see it.
+    root.addEventListener("pointerenter", stop);
+    root.addEventListener("pointerleave", run);
+    root.addEventListener("focusin", stop);
+    root.addEventListener("focusout", (e) => {
+      if (!root.contains(e.relatedTarget as Node)) run();
+    });
+    document.addEventListener("visibilitychange", () => (document.hidden ? stop() : run()));
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(
+        ([entry]) => (entry.isIntersecting ? run() : stop()),
+        { threshold: 0.25 },
+      ).observe(root);
+    }
+
+    // Swipe the stage on touch devices.
+    const stage = root.querySelector<HTMLElement>(".endt-stage");
+    let x0: number | null = null;
+    stage?.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    stage?.addEventListener("touchend", (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 50) show(dx < 0 ? at + 1 : at - 1);
+    }, { passive: true });
+
+    calm.addEventListener("change", () => { wanted = !calm.matches; run(); });
+    run();
+  });
+</script>
