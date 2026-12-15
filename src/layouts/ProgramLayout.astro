@@ -460,16 +460,13 @@ const defaultWhyDAIT = [
   </div>
 </Section>
 
-<!-- LONG-FORM BODY — the MDX content of each program file, rendered here so
-     the page still closes on the FAQ, related courses and the CTA. Programs
-     with no body copy render nothing rather than an empty padded section. -->
-{Astro.slots.has("default") && (
-  <Section tone="white">
-    <article class="article mx-auto max-w-[720px]" data-reveal>
-      <slot />
-    </article>
-  </Section>
-)}
+<!-- The MDX body of each program file is deliberately NOT rendered on the page.
+     The prose still lives in src/content/programs/*.mdx because the chat
+     assistant's knowledge pack is built from it, in
+     scripts/build-chat-knowledge.mjs. It is not shown here: the sections above
+     already carry the target keywords in their own headings, and a wall of
+     prose below them was not wanted. Do not re-add a default slot without
+     asking first. -->
 
 <!-- FAQ SECTION -->
 <Section tone="surface" id="faq">
