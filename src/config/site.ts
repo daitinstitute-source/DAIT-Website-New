@@ -317,19 +317,26 @@ export const siteConfig = {
   // structured data never advertises a price or date the page doesn't show.
   display: {
     /**
-     * The founder was hidden across the site at his own request (7 Dec 2026)
-     * and restored on his instruction (15 Dec 2026). Set to false to hide
-     * every founder surface again at once:
+     * TEMPORARY - the founder is hidden across the whole site at his own
+     * request. Hidden 7 Dec 2026, restored 15 Dec 2026, hidden again the
+     * same day. He will say when it can go live. Set to true to restore
+     * every founder surface at once:
      *   - the "Meet the founder" section on / and /why-dait/
      *   - the "Your mentor" block on program pages that have no faculty
      *   - the "About the founder" section on /business-consulting/
      *   - the "Led by ..." card in the consulting credibility block
      *   - his entry in the leadership list on /why-dait/
+     *   - the endorsements (every quote names him) on / and /why-dait/
+     *
+     * Restoring this is ALSO a decision about crawlers: he asked that search
+     * engines and AI answer engines not tie his name to DAIT as founder until
+     * he says so publicly. Do not flip this, or lift the robots.txt /
+     * noindex blocks, without asking him first.
      *
      * siteConfig.founder and the leadership entry are left intact rather than
      * deleted, so restoring is one boolean and not a rewrite.
      */
-    showFounder: true,
+    showFounder: false,
     /**
      * TEMPORARY - the registered company name is hidden at the owners
      * request (7 Dec 2026). Set to true to restore it in both places it
