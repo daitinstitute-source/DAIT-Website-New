@@ -79,10 +79,10 @@ export const endorsementGroups: Record<
 export const endorsements: Endorsement[] = [
   {
     name: "Himanshu Srivastava",
-    title: "Assistant Professor",
-    org: "IIM Raipur",
-    relationship: "Taught me on the Chief Marketing Officer Programme at IIM Raipur",
-    group: "academia",
+    title: "Chief Marketing Officer",
+    org: "Group Intelmac",
+    relationship: "IIM Raipur batchmate — Chief Marketing Officer Programme",
+    group: "peers",
     quote:
       "I had the opportunity to engage with Amol during the Chief Marketing Officer Programme at IIM Raipur, where he distinguished himself through analytical rigour and strategic maturity. He consistently bridged conceptual frameworks with practical business application, contributing insights that reflected both industry depth and intellectual discipline. He possesses the strategic vision and leadership temperament to excel in senior marketing roles, and I am confident he will continue to make a significant impact in his field.",
     highlight: ["analytical rigour and strategic maturity"],
@@ -128,10 +128,10 @@ export const endorsements: Endorsement[] = [
   },
   {
     name: "Anil Arya",
-    title: "Chief Marketing Officer",
-    org: "Group Intelmac",
-    relationship: "IIM Raipur batchmate — Chief Marketing Officer Programme",
-    group: "peers",
+    title: "Assistant Professor",
+    org: "IIM Raipur",
+    relationship: "Taught me on the Chief Marketing Officer Programme at IIM Raipur",
+    group: "academia",
     quote:
       "Amol is a thoughtful and driven professional whom I had the pleasure of knowing through the CMO Programme at IIM Raipur. He combines strong strategic instincts with genuine integrity and ambition. Watching him build DAIT Institute, I have no doubt he will create real impact in the education and AI space. I endorse him wholeheartedly.",
     highlight: ["strong strategic instincts with genuine integrity"],
