@@ -1,19 +1,23 @@
 ---
 /**
- * Footer — dark. Logo, tagline, program links (by area), quick links,
+ * Footer — dark. Logo, tagline, program links, quick links,
  * center address(es), phone/email/WhatsApp, social, hours.
  */
+import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
 import { siteConfig, whatsappLink } from "../../config/site";
-import {
-  programAreas,
-  footerQuickLinks,
-
-  legalLinks,
-} from "../../data/navigation";
+import { footerQuickLinks, legalLinks } from "../../data/navigation";
+import { programUrl } from "../../lib/seo";
 
 const year = new Date().getFullYear();
 const waHref = whatsappLink();
+
+/** Footer program list — same rule as the header menu: link to the page,
+    never to an area anchor on the hub. See Header.astro. */
+const footerPrograms = (await getCollection("programs"))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => a.data.order - b.data.order);
+
 const hasPhone = Boolean(siteConfig.phone);
 
 // Rule 26, Companies (Incorporation) Rules 2014: a company running a website must
@@ -71,15 +75,19 @@ const grievanceEmail = legal.grievanceEmail || siteConfig.email;
         <h2 class="text-xs font-bold uppercase tracking-wider text-white/50 mb-4">
           Programs
         </h2>
+        {/* The programs themselves, not the four areas. An area link went to
+            /programs/#<area> — the hub scrolled to a section — so a footer
+            list headed "Programs" never reached a program. The hub is one
+            click further down, under Quick links. */}
         <ul class="space-y-2.5 text-sm">
           {
-            programAreas.map((area) => (
+            footerPrograms.map((p) => (
               <li>
                 <a
-                  href={`/programs/#${area.slug}`}
+                  href={programUrl(p.id)}
                   class="hover:text-white transition-colors"
                 >
-                  {area.label}
+                  {p.data.title}
                 </a>
               </li>
             ))

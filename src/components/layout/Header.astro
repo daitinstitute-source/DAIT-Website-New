@@ -13,6 +13,7 @@ import {
   primaryCta,
 } from "../../data/navigation";
 import { serviceCategories } from "../../data/consulting";
+import { programUrl } from "../../lib/seo";
 import Button from "../ui/Button.astro";
 import MobileNav from "./MobileNav.astro";
 
@@ -39,11 +40,45 @@ interface MenuEntry {
   icon: string;
 }
 
-const programEntries: MenuEntry[] = programAreas.map((a) => ({
-  label: a.label,
-  description: a.description,
-  href: `/programs/#${a.slug}`,
-  icon: a.icon,
+/**
+ * The Programs menu lists the PROGRAMS, each linking to its own page.
+ *
+ * It used to list the four areas, linking to /programs/#<area> — an anchor
+ * on the hub. Clicking a program in the menu therefore landed on the big
+ * all-programs page scrolled to a section, never on the program's own page,
+ * which is not what a menu of courses is for and buried five pages written
+ * to rank on their own.
+ *
+ * Areas have not disappeared: the hub still groups by area and its sticky
+ * filter still jumps to those anchors. They are just not the menu.
+ *
+ * Hrefs go through programUrl() — the path moved once already (CLAUDE.md).
+ */
+/** Menu descriptions: short and factual. Taglines are page copy, far too
+    long for a 320px row even clamped. */
+const modeLabel: Record<string, string> = {
+  classroom: "Classroom",
+  online: "Online",
+  hybrid: "Hybrid",
+};
+
+const programsForMenu = (await getCollection("programs"))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const areaIcon = (slug: string) =>
+  programAreas.find((a) => a.slug === slug)?.icon ?? "lucide:graduation-cap";
+
+const programEntries: MenuEntry[] = programsForMenu.map((p) => ({
+  label: p.data.title,
+  description: [
+    p.data.duration,
+    p.data.mode.map((m) => modeLabel[m] ?? m).join(" · "),
+  ]
+    .filter(Boolean)
+    .join(" · "),
+  href: programUrl(p.id),
+  icon: areaIcon(p.data.area),
 }));
 
 /**

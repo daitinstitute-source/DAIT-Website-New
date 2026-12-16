@@ -8,15 +8,35 @@ import { Icon } from "astro-icon/components";
 import { siteConfig, whatsappLink } from "../../config/site";
 import { mainNav, programAreas, primaryCta } from "../../data/navigation";
 import Button from "../ui/Button.astro";
+import { programUrl } from "../../lib/seo";
 
 const waHref = whatsappLink();
 
 /** Children of a dropdown, keyed by the parent's href — mirrors Header. */
-const programChildren = programAreas.map((a) => ({
-  label: a.label,
-  href: `/programs/#${a.slug}`,
-  icon: a.icon,
-}));
+/**
+ * The Programs menu lists the PROGRAMS, each linking to its own page.
+ *
+ * It used to list the four areas, linking to /programs/#<area> — an anchor
+ * on the hub. Clicking a program in the menu therefore landed on the big
+ * all-programs page scrolled to a section, never on the program's own page,
+ * which is not what a menu of courses is for and buried five pages written
+ * to rank on their own.
+ *
+ * Areas have not disappeared: the hub still groups by area and its sticky
+ * filter still jumps to those anchors. They are just not the menu.
+ *
+ * Hrefs go through programUrl() — the path moved once already (CLAUDE.md).
+ */
+const programChildren = (await getCollection("programs"))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((p) => ({
+    label: p.data.title,
+    href: programUrl(p.id),
+    icon:
+      programAreas.find((a) => a.slug === p.data.area)?.icon ??
+      "lucide:graduation-cap",
+  }));
 
 const consultingChildren = (await getCollection("consulting"))
   .filter((s) => !s.data.draft)
