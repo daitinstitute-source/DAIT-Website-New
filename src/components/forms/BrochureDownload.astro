@@ -315,7 +315,14 @@ const labelCls =
             },
           }),
         });
-        if (!res.ok) throw new Error(`Request failed (${res.status})`);
+        // 422 means the screen in src/lib/spam.ts has a message written for
+        // the visitor (a mistyped number, say). Show that rather than the
+        // generic send failure, which would leave them with nothing to fix.
+        if (!res.ok) {
+          const err = (await res.json().catch(() => null)) as { error?: string } | null;
+          fail(err?.error || dialog.dataset.errSend || "");
+          return;
+        }
 
         const body = (await res.json().catch(() => ({}))) as { brochureToken?: string };
         if (!body.brochureToken) {

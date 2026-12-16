@@ -20,6 +20,8 @@ import { handleLead, type Env, type LeadPayload } from "../src/lib/leads.js";
 interface Req {
   method?: string;
   body?: unknown;
+  /** Vercel puts the real client IP at the front of x-forwarded-for. */
+  headers?: Record<string, string | string[] | undefined>;
 }
 interface Res {
   status(code: number): Res;
@@ -50,6 +52,12 @@ export default async function handler(req: Req, res: Res): Promise<void> {
     return;
   }
 
-  const { status, body } = await handleLead(lead, process.env as Env);
+  // The rate limit and duplicate check need to know who is calling. Vercel
+  // appends its own hop to x-forwarded-for, so the client is the FIRST entry;
+  // taking the last would rate-limit the proxy and therefore everyone.
+  const fwd = req.headers?.["x-forwarded-for"];
+  const ip = (Array.isArray(fwd) ? fwd[0] : fwd)?.split(",")[0]?.trim() || undefined;
+
+  const { status, body } = await handleLead(lead, process.env as Env, { ip });
   res.status(status).json(body);
 }

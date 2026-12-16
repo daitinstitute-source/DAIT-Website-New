@@ -4,7 +4,9 @@
  * then shows the thank-you popup. Field names are the contract — do not rename.
  *
  * Renders on program pages (programSlug prefilled) and the contact page (general).
- * Honeypot ("company") + timing check happen server-side; we just include the field.
+ * Spam screening is entirely server-side (src/lib/spam.ts) — honeypot, field
+ * sanity, timing, duplicates, rate limit. A bot never loads this file, so
+ * nothing here could be trusted anyway. We just carry the honeypot field.
  *
  * Conversion tracking fires from the popup (GA4 `generate_lead` + Meta `Lead`), NOT
  * from /thank-you — that page no longer sits in the submit path. Keep the two in sync
@@ -305,7 +307,19 @@ const phoneDigits = (s: string) => s.replace(/\D/g, "").length;
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error(`Request failed (${res.status})`);
+      // The screen in src/lib/spam.ts answers 422 with a message written for
+      // the visitor — "Indian mobile numbers are 10 digits starting with 6, 7,
+      // 8 or 9". Show that instead of the generic failure, or the one person
+      // who mistyped a digit is told to go and use WhatsApp.
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        setStatus("error");
+        setError(
+          body?.error ||
+            "Something went wrong sending your enquiry. Please try WhatsApp or call us instead.",
+        );
+        return;
+      }
       trackConversion(payload.programInterest);
       form.reset();
       setStatus("idle");

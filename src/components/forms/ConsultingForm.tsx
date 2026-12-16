@@ -136,7 +136,19 @@ export default function ConsultingForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error("Request failed");
+      // The screen in src/lib/spam.ts answers 422 with a message written for
+      // the visitor — "Indian mobile numbers are 10 digits starting with 6, 7,
+      // 8 or 9". Show that instead of the generic failure, or the one person
+      // who mistyped a digit is told to go and use WhatsApp.
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        if (body?.error) {
+          setStatus("error");
+          setError(body.error);
+          return;
+        }
+        throw new Error("Request failed");
+      }
       setDone(true);
     } catch {
       setStatus("error");

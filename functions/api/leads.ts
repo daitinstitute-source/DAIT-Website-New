@@ -29,6 +29,10 @@ export const onRequestPost = async ({ request, env }: Context): Promise<Response
     return json({ ok: false, error: "Invalid JSON" }, 400);
   }
 
-  const { status, body } = await handleLead(lead, env);
+  // Cloudflare gives the true client IP in its own header; x-forwarded-for
+  // is caller-supplied here and must not be trusted for a rate limit.
+  const ip = request.headers.get("cf-connecting-ip") || undefined;
+
+  const { status, body } = await handleLead(lead, env, { ip });
   return json(body, status);
 };

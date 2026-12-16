@@ -8,7 +8,7 @@
  * the dev bridge in astro.config.mjs). Moving hosts should never mean rewriting this.
  *
  * On each lead:
- *   1. Validate + honeypot spam check
+ *   1. Screen it (src/lib/spam.ts) — honeypot, field sanity, rate limit, dupes
  *   2. Notify the institute (transactional email to LEADS_TO_EMAIL)
  *   3. Upsert the contact into a Brevo list, which triggers the nurture automation
  *   4. Create a Brevo CRM deal linked to that contact, the card worked in Deals
@@ -28,6 +28,9 @@
  */
 
 import { mintBrochureToken, brochureSecret } from "./brochure.js";
+import { screenLead, type LeadContext } from "./spam.js";
+
+export type { LeadContext } from "./spam.js";
 
 export interface Env {
   BREVO_API_KEY?: string;
@@ -353,13 +356,21 @@ async function forwardWebhook(env: Env, lead: LeadPayload): Promise<boolean> {
  * Run one lead through the whole pipeline. Adapters parse the request body and
  * render the response; everything in between happens here.
  */
-export async function handleLead(lead: LeadPayload, env: Env): Promise<LeadResponse> {
-  // Honeypot: bots fill "company". Pretend success so they do not retry.
-  if (lead.company && lead.company.trim() !== "") return result({ ok: true });
-
-  // Minimal validation, name + phone are the must-haves.
-  if (!lead.name?.trim() || !lead.phone?.trim()) {
-    return result({ ok: false, error: "Name and phone are required." }, 422);
+export async function handleLead(
+  lead: LeadPayload,
+  env: Env,
+  ctx: LeadContext = {},
+): Promise<LeadResponse> {
+  // Everything that decides whether this is a real enquiry lives in spam.ts.
+  // `drop` answers 200 and files nothing: an error teaches a bot to vary its
+  // payload until something works, a success teaches it to move on.
+  const screen = screenLead(lead, ctx);
+  if (screen.action === "drop") {
+    console.log("[leads] dropped:", screen.reason, "|", lead.source ?? "");
+    return result({ ok: true });
+  }
+  if (screen.action === "reject") {
+    return result({ ok: false, error: screen.message }, 422);
   }
 
   // Fan out; never fail the user if a downstream is flaky.
