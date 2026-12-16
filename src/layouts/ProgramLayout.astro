@@ -59,6 +59,7 @@ interface Props {
       outcomes: string[];
       certification?: string;
       faqs: Array<{ q: string; a: string }>;
+      imageAlt?: string;
       nextBatchDate?: Date;
       faculty?: Array<{ name: string; role: string; experience: string; expertise: string[]; linkedinUrl?: string }>;
       testimonials?: Array<{ name: string; jobTitle: string; company: string; quote: string; rating?: number; salaryHike?: string }>;
@@ -368,7 +369,17 @@ const defaultWhyDAIT = [
 
 <!-- HOW YOU'LL LEARN (image band) -->
 <Section tone="surface">
-  <ImageFeature image="/images/content/classroom.jpg" imageAlt="Hands-on, in-classroom learning at DAIT Institute" reverse icon="lucide:monitor-play">
+  {/* Path by convention, matching the hero backdrop in src/assets/hero/.
+      ImageFeature is existence-gated, so a program with no photo yet falls
+      back to the branded gradient rather than a broken image. The alt is
+      per-program and written to describe that photo — see imageAlt in
+      src/content.config.ts for why it is not on the hero backdrop. */}
+  <ImageFeature
+    image={`/images/programs/${program.id}.jpg`}
+    imageAlt={data.imageAlt ?? ""}
+    reverse
+    icon="lucide:monitor-play"
+  >
     <SectionLabel>How you'll learn</SectionLabel>
     <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
       {h.howYouLearn ? (

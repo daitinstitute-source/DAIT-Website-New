@@ -75,6 +75,19 @@ const programs = defineCollection({
     batchSize: z.string().optional(), // "Max 20 learners per batch"
     outcomes: z.array(z.string()), // concrete job roles / skills
     certification: z.string().optional(),
+    /**
+     * Alt text for the program photo in the "How you'll learn" band
+     * (public/images/programs/<slug>.jpg — path by convention, like the
+     * hero backdrop in src/assets/hero/<slug>.jpg).
+     *
+     * Write what is actually IN the photo. The course name and the city
+     * belong here only because a true description of a photo on this page
+     * naturally contains them — if the photo is ever swapped, rewrite this
+     * with it. Alt text that describes nothing is alt stuffing, and the
+     * hero backdrop deliberately has none: it sits behind a dark scrim
+     * with the H1 on top, so it is decoration, not content.
+     */
+    imageAlt: z.string().optional(),
     faqs: z
       .array(z.object({ q: z.string(), a: z.string() }))
       .default([]),
