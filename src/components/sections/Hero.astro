@@ -40,6 +40,9 @@ const stats = [
   <div aria-hidden="true" class="pointer-events-none absolute inset-0 opacity-[0.06]" style="background-image: radial-gradient(circle at 1px 1px, #fff 1px, transparent 0); background-size: 30px 30px;"></div>
   <div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-28 h-[30rem] w-[30rem] rounded-full" style="background: radial-gradient(circle, rgba(242,99,33,.22), transparent 62%);"></div>
 
+  {/* ProgramLayout.astro's hero copies this padding, column ratio and type
+      scale on purpose — both are statement-plus-callback-form and both have
+      to land inside one viewport on a laptop. Change these and change it. */}
   <div class="container-wide relative py-9 lg:py-11">
     <div class="grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
       <!-- ── Left: statement + chips + stats ── -->
