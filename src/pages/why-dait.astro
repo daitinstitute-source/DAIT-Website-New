@@ -106,9 +106,9 @@ const years = new Date().getFullYear() - g.established;
   )}
 
   <!-- ENDORSEMENTS · about the founder, not the institute -->
-  {/* Gated with the founder. Every quote names him, so without his section
-      the page would carry five endorsements of a person it never introduces. */}
-  {siteConfig.display.showFounder && (
+  {/* On its own switch, not the founder's — see showEndorsements in
+      site.ts. Sits between two surface bands, so it stays white. */}
+  {siteConfig.display.showEndorsements && (
     <Section tone="white">
       <Endorsements />
     </Section>

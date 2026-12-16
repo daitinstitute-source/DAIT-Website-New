@@ -116,18 +116,26 @@ const fmtDate = (d: Date) =>
   <!-- Social proof the institute cannot supply yet: there are no placed
        alumni, so the proof is the standing of the people vouching for the
        person running it. Renders nothing until an entry has consent. -->
-  {/* Gated with the founder: every quote names him, and with his section
-      hidden the page would praise someone it never introduces. */}
-  {siteConfig.display.showFounder && (
+  {/* On its own switch, not the founder's: he asked for these to stay
+      visible with his section hidden. Every quote still names him. */}
+  {siteConfig.display.showEndorsements && (
     <Section tone="surface">
       <EndorsementsTabs />
     </Section>
   )}
 
   <!-- ── 8 · Featured programs (LIGHT) ────────────────────── -->
-  {/* Steps to surface when the two sections above are hidden, so this does not
-      abut the white Legacy section and merge into one flat band. */}
-  <Section tone={siteConfig.display.showFounder ? "white" : "surface"}>
+  {/* Steps to surface only when BOTH sections above are hidden, so this does
+      not abut the white Legacy section and merge into one flat band. If
+      either one renders, the band before this is dark or surface and white
+      is the right contrast. */}
+  <Section
+    tone={
+      siteConfig.display.showFounder || siteConfig.display.showEndorsements
+        ? "white"
+        : "surface"
+    }
+  >
     <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
       <div class="max-w-2xl">
         <SectionLabel>Flagship programs</SectionLabel>

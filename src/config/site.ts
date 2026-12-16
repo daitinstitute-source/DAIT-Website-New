@@ -338,6 +338,25 @@ export const siteConfig = {
      */
     showFounder: false,
     /**
+     * The endorsements used to be gated on showFounder and are now their
+     * own switch, because he asked for them visible while his section
+     * stays hidden (16 Dec 2026).
+     *
+     * Know what this publishes: all five quotes name Amol in their opening
+     * line, and they are verbatim words from real, named people, so they
+     * cannot be anonymised. With showFounder off, the site therefore does
+     * not introduce him but still carries his name five times. That is his
+     * decision, taken with the trade-off stated.
+     *
+     * His no-indexing condition is still met the other way: the pre-launch
+     * blocks (robots.txt, noindex, X-Robots-Tag, _headers) keep search and
+     * AI crawlers off the whole site. Lifting those is a separate ask.
+     *
+     * Controls the EndorsementsTabs panel on / and the Endorsements grid
+     * on /why-dait/, plus the section tone either side of them.
+     */
+    showEndorsements: true,
+    /**
      * TEMPORARY - the registered company name is hidden at the owners
      * request (7 Dec 2026). Set to true to restore it in both places it
      * appears:
