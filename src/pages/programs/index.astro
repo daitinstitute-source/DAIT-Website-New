@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import type { WithContext, ItemList, Thing } from "schema-dts";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Section from "../../components/ui/Section.astro";
 import SectionLabel from "../../components/ui/SectionLabel.astro";
@@ -7,6 +8,7 @@ import Button from "../../components/ui/Button.astro";
 import ProgramCard from "../../components/sections/ProgramCard.astro";
 import { programAreas, primaryCta } from "../../data/navigation";
 import BrochureDownload from "../../components/forms/BrochureDownload.astro";
+import { canonicalUrl, programUrl } from "../../lib/seo";
 
 const allPrograms = (await getCollection("programs")).filter((p) => !p.data.draft);
 
@@ -14,9 +16,51 @@ const programsByArea = programAreas.map((area) => ({
   ...area,
   programs: allPrograms.filter((p) => p.data.area === area.slug),
 }));
+
+/**
+ * Course list (carousel) markup — the ONE Course rich result Google still
+ * shows. Its sibling, the Course info rich result, was announced for removal
+ * on 12 June 2025 and stopped being reported on 9 September 2025, so the
+ * detailed Course + CourseInstance markup on each program page no longer
+ * earns a rich result on its own. It stays there because it is still read for
+ * understanding, and because this list is only eligible when the pages it
+ * points at carry their own Course markup.
+ *
+ * The summary-page pattern: the ItemList lives HERE, on the listing page, and
+ * each ListItem carries only `position` and `url`. Google follows the URL and
+ * reads `name`, `description` and `provider` from the Course object on the
+ * detail page (src/pages/[slug].astro). Do not nest Course objects in these
+ * items — that is the all-in-one pattern, where the URLs are #fragments on
+ * this same page, and mixing the two is not a documented shape.
+ *
+ * Order matches the visual order of the cards below, area by area, so the
+ * carousel and the page cannot tell different stories.
+ *
+ * Google requires at least three courses, hence the guard. Below three the
+ * list is ineligible and emitting it would just be noise in the head.
+ */
+const listedPrograms = programsByArea.flatMap((area) => area.programs);
+
+const courseListSchema: WithContext<ItemList> = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  itemListElement: listedPrograms.map((program, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    url: canonicalUrl(programUrl(program.id)),
+  })),
+};
+
+const schemas: WithContext<Thing>[] =
+  listedPrograms.length >= 3 ? [courseListSchema] : [];
 ---
 
-<BaseLayout title="Programs | DAIT Institute" description="Explore DAIT Institute programs for graduates and working professionals in software development, data analytics, digital marketing, and cloud skills." canonicalPath="/programs/">
+<BaseLayout
+  title="Programs | DAIT Institute"
+  description="Explore DAIT Institute programs for graduates and working professionals in software development, data analytics, digital marketing, and cloud skills."
+  canonicalPath="/programs/"
+  jsonLd={schemas}
+>
   <Section tone="dark" class="pt-24 pb-16">
     <div class="max-w-3xl" data-reveal>
       <SectionLabel>Programs</SectionLabel>
