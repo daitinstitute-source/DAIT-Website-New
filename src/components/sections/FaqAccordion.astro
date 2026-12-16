@@ -1,0 +1,137 @@
+---
+/**
+ * FaqAccordion — the FAQ list for program pages.
+ *
+ * Program FAQs grew to 20-21 entries each when the pages were written for
+ * search. Rendered as a two-column grid of fully expanded cards that was ten
+ * screens of text, and nobody reads ten screens of text. The answers still
+ * earn their place — they carry the target phrases and they feed the chat
+ * assistant's knowledge pack — so nothing is deleted. They are collapsed.
+ *
+ * What a visitor sees: `visible` questions (five by default), the first one
+ * already open, and a "Show all N questions" control for the rest.
+ *
+ * No JavaScript. The items are native <details>, and the overflow is itself a
+ * <details> whose <summary> is styled as the button. Everything opens with the
+ * keyboard, works with JS off, and is in the DOM for crawlers either way —
+ * which is what keeps the FAQPage markup on the page honest, since collapsed
+ * content counts as present but absent content would not.
+ *
+ * Matches the accordion already used on /business-consulting/<slug> and the
+ * blog: a lucide:plus that turns 45 degrees into a close icon.
+ *
+ * The open/closed states of the "Show all" control are plain CSS below rather
+ * than Tailwind's named-group variants. A variant that fails to compile does
+ * not fail the build — it just silently does nothing, which here would show
+ * both labels at once on the live site.
+ */
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  faqs: Array<{ q: string; a: string }>;
+  /** How many to show before the "Show all" control. */
+  visible?: number;
+  class?: string;
+}
+
+const { faqs, visible = 5, class: className = "" } = Astro.props;
+
+const upfront = faqs.slice(0, visible);
+const extra = faqs.slice(visible);
+
+const itemClass =
+  "faq-item group rounded-2xl border border-border bg-white px-5 py-4 sm:px-6 sm:py-5 transition-shadow hover:shadow-md";
+const summaryClass =
+  "flex cursor-pointer list-none items-start justify-between gap-4 text-base font-bold text-ink-900";
+const answerClass = "mt-3 text-sm leading-relaxed text-ink-600";
+const iconClass =
+  "faq-plus mt-0.5 shrink-0 text-accent-500 transition-transform group-open:rotate-45";
+---
+
+{
+  faqs.length > 0 && (
+    <div class={`max-w-3xl space-y-3 ${className}`}>
+      {upfront.map((faq, i) => (
+        <details
+          class={itemClass}
+          open={i === 0}
+          data-reveal
+          data-reveal-delay={(Math.min(i, 4) * 0.05).toString()}
+        >
+          <summary class={summaryClass}>
+            <span>{faq.q}</span>
+            <Icon name="lucide:plus" size={18} class={iconClass} />
+          </summary>
+          <p class={answerClass}>{faq.a}</p>
+        </details>
+      ))}
+
+      {extra.length > 0 && (
+        <details class="faq-more" data-reveal>
+          <summary class="flex cursor-pointer list-none items-center justify-center gap-2 rounded-2xl border border-border bg-white px-5 py-3.5 text-sm font-bold text-accent-600 transition-colors hover:border-accent-500 hover:bg-accent-50/60">
+            <span class="faq-more-closed">Show all {faqs.length} questions</span>
+            <span class="faq-more-open">Show fewer questions</span>
+            <Icon name="lucide:chevron-down" size={16} class="faq-more-chevron shrink-0" />
+          </summary>
+
+          <div class="mt-3 space-y-3">
+            {extra.map((faq) => (
+              <details class={itemClass}>
+                <summary class={summaryClass}>
+                  <span>{faq.q}</span>
+                  <Icon name="lucide:plus" size={18} class={iconClass} />
+                </summary>
+                <p class={answerClass}>{faq.a}</p>
+              </details>
+            ))}
+          </div>
+        </details>
+      )}
+    </div>
+  )
+}
+
+<!-- is:global, not scoped: the chevron and the plus are <svg> elements rendered
+     by <Icon>, a child component, so Astro's scoping attribute is not on them
+     and a scoped rule would never match. Every selector here is prefixed
+     `faq-` and anchored to this component's own markup. -->
+<style is:global>
+  /* Safari paints the default disclosure triangle without this. */
+  .faq-item > summary::-webkit-details-marker,
+  .faq-more > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-more > summary {
+    user-select: none;
+  }
+
+  /* Label swap on the "Show all" control. */
+  .faq-more-open {
+    display: none;
+  }
+  .faq-more[open] > summary .faq-more-closed {
+    display: none;
+  }
+  .faq-more[open] > summary .faq-more-open {
+    display: inline;
+  }
+
+  .faq-more-chevron {
+    transition: transform 0.2s ease;
+  }
+  .faq-more[open] > summary .faq-more-chevron {
+    transform: rotate(180deg);
+  }
+
+  .faq-plus {
+    transition: transform 0.2s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq-more-chevron,
+    .faq-plus {
+      transition: none;
+    }
+  }
+</style>
