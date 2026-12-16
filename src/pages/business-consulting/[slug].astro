@@ -137,10 +137,16 @@ if (d.faqs.length > 0) {
       <div data-reveal>
         <span class="inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white/75">
           <Icon name={d.icon} size={14} />
-          Technology &amp; transformation
+          {/* Inside an expression "&" needs no entity — Astro escapes it on
+              output, and "&amp;" here would print the entity literally. */}
+          {d.category === "growth" ? "Growth & go-to-market" : "Technology & transformation"}
         </span>
+        {/* `h1` over `title`: the card label ("B2B Growth Strategy & Advisory")
+            is how we file the service; the H1 has to be how a buyer searches
+            for it ("B2B Growth Strategy Consulting in Sambhaji Nagar"). The
+            program pages have always worked this way. */}
         <h1 class="mt-6 text-4xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl">
-          {d.title}
+          {d.h1 ?? d.title}
         </h1>
         <p class="mt-5 text-lg leading-relaxed text-white/75 measure">{d.heroIntro}</p>
 
@@ -336,7 +342,16 @@ if (d.faqs.length > 0) {
         <div class="max-w-3xl" data-reveal>
           <SectionLabel>Common questions</SectionLabel>
           <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
-            Before you <span class="text-orange-500">get in touch</span>
+            {d.faqHeading ? (
+              <Fragment>
+                {d.faqHeading.lead}{" "}
+                <span class="text-orange-500">{d.faqHeading.accent}</span>
+              </Fragment>
+            ) : (
+              <Fragment>
+                Before you <span class="text-orange-500">get in touch</span>
+              </Fragment>
+            )}
           </h2>
         </div>
         <div class="mt-10 grid gap-4 lg:grid-cols-2">

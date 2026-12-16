@@ -138,19 +138,20 @@ const schema: WithContext<ProfessionalService> = {
   title={
     hasTechnology
       ? "Business & Technology Consulting for B2B Companies | DAIT"
-      : "B2B Growth Consulting & Corporate Training | DAIT"
+      : "Business Consulting & Corporate Training for B2B | DAIT"
   }
   brandedTitle={false}
   description={
     hasTechnology
-      ? "Independent advisory for midsize and enterprise: B2B growth and sales strategy, plus technology consulting across AI, data, cloud, SAP and app modernisation."
-      : "Independent B2B growth advisory for midsize and enterprise: go-to-market strategy, demand generation and ABM, sales enablement, vendor selection and corporate training."
+      ? "Independent business consulting for midsize and enterprise: B2B growth and sales strategy, plus technology advisory across AI, data, cloud and SAP."
+      : "Independent business consulting for B2B companies: go-to-market strategy, demand generation and ABM, sales enablement, vendor selection and corporate training."
   }
   canonicalPath="/business-consulting/"
   keywords={[
+    "business consulting",
+    "business consulting Sambhaji Nagar",
     "business and technology consulting India",
     "B2B growth consultant Chhatrapati Sambhajinagar",
-    "business consulting Sambhaji Nagar",
     "B2B marketing consultant Maharashtra",
     "manufacturing marketing consultant",
     "account-based marketing consultant",
@@ -183,8 +184,10 @@ const schema: WithContext<ProfessionalService> = {
           <h1
             class="mt-6 text-[2rem] font-black leading-[1.08] tracking-tight text-white sm:text-[2.6rem] lg:text-5xl"
           >
-            {hasTechnology ? "Growth and technology advice" : "B2B growth advice"} from a firm
-            that <span class="text-orange-400">implements nothing</span>
+            {hasTechnology
+              ? "Business consulting and technology advice"
+              : "B2B business consulting"} from a firm that{" "}
+            <span class="text-orange-400">implements nothing</span>
           </h1>
 
           <p class="mt-5 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
@@ -248,7 +251,8 @@ const schema: WithContext<ProfessionalService> = {
     <div class="max-w-2xl" data-reveal>
       <SectionLabel>What we do</SectionLabel>
       <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
-        {inWords(serviceCount).charAt(0).toUpperCase() + inWords(serviceCount).slice(1)} services,{" "}
+        {inWords(serviceCount).charAt(0).toUpperCase() + inWords(serviceCount).slice(1)} business
+        consulting services,{" "}
         <span class="text-orange-500">{inWords(livePractices.length)} {livePractices.length === 1 ? "practice" : "practices"}</span>
       </h2>
       <p class="mt-4 text-ink-500 measure">

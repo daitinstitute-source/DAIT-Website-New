@@ -23,12 +23,25 @@ const programs = defineCollection({
      * All optional — a program that sets none keeps the generated defaults in
      * src/pages/programs/[slug].astro, so existing programs are untouched.
      *
-     * seoTitle:       aim for <=65 characters, or Google truncates it.
-     * seoDescription: aim for <=165, same reason. Lead with the keyword.
+     * seoTitle:       <=60 characters. Google truncates around there, and the
+     *                 on-page audit (scripts/onpage.mjs) fails anything longer.
+     *                 Measure the characters a reader sees: "&" is one, not
+     *                 the five of "&amp;".
+     * seoDescription: 120-160 characters, and it must contain the primary
+     *                 keyword. Shorter than 120 wastes the slot; longer than
+     *                 160 is cut mid-sentence.
      * keywords:       the <meta name="keywords"> tag. Google has ignored this
      *                 since 2009 — it is kept because it costs nothing and a
      *                 couple of smaller engines still read it. Do NOT treat it
      *                 as the place where keyword work happens.
+     *
+     *                 keywords[0] is special by convention: it is the page's
+     *                 declared PRIMARY target, and the on-page audit scores
+     *                 the page against it. It must be the phrase the URL was
+     *                 built for. /software-development-course-sambhaji-nagar/
+     *                 once declared the Aurangabad variant first and scored 75
+     *                 for it, because the audit then measured the page against
+     *                 a city its own slug, H1 and canonical do not name.
      */
     seoTitle: z.string().optional(),
     seoDescription: z.string().optional(),
@@ -259,6 +272,27 @@ const consulting = defineCollection({
     seoTitle: z.string().optional(),
     seoDescription: z.string().optional(),
     keywords: z.array(z.string()).default([]),
+    /**
+     * The page headline. `title` is a nav and card label — "B2B Growth
+     * Strategy & Advisory" — which is the wrong thing for an H1: it names the
+     * service the way we file it, not the way a buyer searches for it. The
+     * program pages have always had the searched phrase in the H1 ("Cloud
+     * Computing Course in Sambhaji Nagar") and the consulting pages did not,
+     * which is most of why they scored 40s against the programs' 96.
+     * Falls back to `title`.
+     */
+    h1: z.string().optional(),
+    /**
+     * The FAQ section's H2, split in two so the accent half keeps the site's
+     * two-tone heading pattern.
+     *
+     * This exists for one reason: it is the only subheading on the page that
+     * can carry the service's target phrase. Every other H2 and H3 here is
+     * either structural ("Who this is for") or authored per-service about
+     * something else, so without this the phrase appears in the H1 and then
+     * nowhere again in 1,500 words. Falls back to the generic heading.
+     */
+    faqHeading: z.object({ lead: z.string(), accent: z.string() }).optional(),
 
     // ---- detail page
     /** The situation a buyer is in when they look for this. */

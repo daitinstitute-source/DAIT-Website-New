@@ -27,5 +27,8 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 
+# on-page audit output (npm run audit:onpage)
+onpage-report.json
+
 # cloudflare
 .wrangler/
