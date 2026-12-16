@@ -8,7 +8,7 @@ import SectionLabel from "../ui/SectionLabel.astro";
 import { siteConfig } from "../../config/site";
 
 const g = siteConfig.group;
-const years = new Date().getFullYear() - g.established;
+const years = g.legacyYears;
 
 const beliefs = [
   { icon: "lucide:hammer", title: "Practical over theoretical", desc: "You learn by building — live projects, real tools, real portfolios." },

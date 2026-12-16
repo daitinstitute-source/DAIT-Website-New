@@ -1,6 +1,6 @@
 ---
 /**
- * /why-dait — the family story: 25+ years of educating this city,
+ * /why-dait — the family story: the years of educating this city,
  * founder's journey, and the management team. DAIT's core trust page.
  */
 import { Icon } from "astro-icon/components";
@@ -20,7 +20,7 @@ import { siteConfig } from "../config/site";
 import { primaryCta } from "../data/navigation";
 
 const g = siteConfig.group;
-const years = new Date().getFullYear() - g.established;
+const years = g.legacyYears;
 ---
 
 <BaseLayout

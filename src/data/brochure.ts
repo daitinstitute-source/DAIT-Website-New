@@ -10,6 +10,11 @@
  * Only the per-program marketing lines live here, keyed by program slug.
  */
 
+import { siteConfig } from "../config/site";
+
+/** Every year claim on the site reads this — see LEGACY_YEARS in site.ts. */
+const years = siteConfig.group.legacyYears;
+
 export type BrochureLang = "en" | "mr";
 
 interface ProgramCopy {
@@ -289,7 +294,7 @@ export const brochure: Record<BrochureLang, BrochureCopy> = {
       callOrWhatsapp: "Call or WhatsApp",
       visit: "Visit our office",
       hours: "Mon–Sat · 9:00 AM – 6:00 PM",
-      group: "DAIT is the newest institution from a family that has educated Sambhaji Nagar for over 25 years.",
+      group: `DAIT is the newest institution from a family that has educated Sambhaji Nagar for over ${years} years.`,
     },
     share: {
       heading: "Know someone choosing a {kw}career{/kw}?",
@@ -485,7 +490,7 @@ export const brochure: Record<BrochureLang, BrochureCopy> = {
       callOrWhatsapp: "Call किंवा WhatsApp",
       visit: "Office ला भेट द्या",
       hours: "सोम–शनि · सकाळी 9 ते संध्याकाळी 6",
-      group: "25 वर्षांहून जास्त काळ संभाजीनगरमध्ये शिक्षण देणाऱ्या Dhakne कुटुंबाची DAIT ही नवीन Institute.",
+      group: `${years} वर्षांहून जास्त काळ संभाजीनगरमध्ये शिक्षण देणाऱ्या Dhakne कुटुंबाची DAIT ही नवीन Institute.`,
     },
     share: {
       heading: "{kw}Career{/kw} निवडणारे कोणी ओळखीचे आहे?",

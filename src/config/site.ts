@@ -59,6 +59,23 @@ const WHATSAPP_NUMBER =
   import.meta.env.PUBLIC_WHATSAPP_NUMBER?.replace(/[^\d]/g, "") ||
   "918668893439";
 
+/**
+ * The "N+ years" legacy figure, used in copy on five surfaces. The owner set
+ * it to 25 on 16 Dec 2026. Note that group.established is 1998, so the
+ * arithmetic figure is 28 — "over 25 years" is still a true claim, just a
+ * deliberately conservative one. Raise this number, do not lower it.
+ *
+ * It is a stored value rather than new Date().getFullYear() - established
+ * because two pages computed the figure while three strings hardcoded 25,
+ * and /why-dait showed "28+ years of trust" directly above "25+ years of
+ * educating". Everything now reads this one constant:
+ *   - the /why-dait hero H1, and the Vision & Mission band under it
+ *   - the "Our legacy" H2 in LegacyGroup (homepage and /why-dait)
+ *   - group.blurb, the paragraph directly below that H2
+ *   - the brochure's closing line, English and Marathi
+ */
+const LEGACY_YEARS = 25;
+
 export const siteConfig = {
   name: "DAIT Institute",
   legalName: "DAIT Education & Technologies Private Limited",
@@ -243,6 +260,8 @@ export const siteConfig = {
     name: "Dhakne Education Group",
     established: 1998,
     tagline: "Educating Sambhaji Nagar since 1998",
+    /** See LEGACY_YEARS above — the single source for every year claim. */
+    legacyYears: LEGACY_YEARS,
     // NOT RENDERED ANYWHERE. These were a logo grid in LegacyGroup until the
     // owner confirmed DAIT is a separate company and is not legally part of
     // these businesses — showing them as one group claimed a relationship that
@@ -250,7 +269,7 @@ export const siteConfig = {
     // only as a record; putting it back on a page is the owner's call.
     showLogos: true,
     blurb:
-      "For over 25 years the Dhakne family has run trusted schools and coaching institutes across Sambhaji Nagar. DAIT Institute is the family's next step — bringing the same commitment into IT, AI and digital skills.",
+      `For over ${LEGACY_YEARS} years the Dhakne family has run trusted schools and coaching institutes across Sambhaji Nagar. DAIT Institute is the family's next step — bringing the same commitment into IT, AI and digital skills.`,
     institutions: [
       { name: "SDA English School", type: "English-medium School", logo: "/images/group/sda-english-school.jpg" },
       { name: "New Dhakne's Academy", type: "Coaching Institute", logo: "/images/group/new-dhakne-academy.jpg" },
