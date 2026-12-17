@@ -468,7 +468,13 @@ export async function handleLead(
 
   if (!notified && !forwarded && !crm.contacted) {
     // Nothing delivered (no credentials, or every provider failed). Leave a trace.
-    console.log("[leads] captured (no delivery channel succeeded):", JSON.stringify(lead));
+    // The Turnstile token is stripped before this is written. It is spent and
+    // worthless by now, but it is a credential-shaped string ~500 characters
+    // long: it buries the lead details this line exists to preserve, and log
+    // stores get copied, shared in screenshots and retained far longer than
+    // anyone intends. Same reasoning as forwardWebhook.
+    const { turnstileToken: _spent, ...recoverable } = lead;
+    console.log("[leads] captured (no delivery channel succeeded):", JSON.stringify(recoverable));
   }
 
   // Only now, with the lead filed, is a download token issued.
