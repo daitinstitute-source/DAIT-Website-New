@@ -408,6 +408,26 @@ export async function handleLead(
     forwardWebhook(env, lead).catch(() => false),
   ]);
 
+  // Always say which channels actually took the lead, not only when all four
+  // fail. handleLead answers 200 even when nothing is delivered — deliberately,
+  // so a flaky Brevo never costs a lead — which means the form shows a
+  // thank-you either way and NOBODY can tell from either end that the contact
+  // was refused. The expensive case is exactly that half-landing: the email
+  // arrives, the contact does not, and the lead is never followed up.
+  //
+  // No PII on this line: booleans, the page, and whether there was an email to
+  // key on. A lead with no email is keyed on ext_id (the phone), so it appears
+  // in Brevo with a BLANK email column — which is how two real enquiries can be
+  // in Brevo and still look missing.
+  console.log(
+    "[leads] delivered:",
+    `email=${notified} contact=${crm.contacted} deal=${crm.dealt} webhook=${forwarded}`,
+    "|",
+    lead.source ?? "-",
+    "|",
+    isEmail(lead.email) ? "keyed on email" : "keyed on phone (blank email in Brevo)",
+  );
+
   if (!notified && !forwarded && !crm.contacted) {
     // Nothing delivered (no credentials, or every provider failed). Leave a trace.
     console.log("[leads] captured (no delivery channel succeeded):", JSON.stringify(lead));
