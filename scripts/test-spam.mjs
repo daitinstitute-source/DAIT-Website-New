@@ -61,6 +61,15 @@ check("one link in message (their LinkedIn)", {
 }, "accept");
 resetSpamMemory();
 check("tracker never ran (privacy mode)", { ...human, timeOnSiteSec: undefined }, "accept");
+// The regression this suite missed. The forms computed `Number(s.start) || Date.now()`,
+// so a visitor with no session record — cookie banner set to "Essential only", or
+// sessionStorage blocked — sent a measured-looking 0 and was dropped as too fast,
+// behind a thank-you popup. The suite tested undefined and 0.4 and never 0, which
+// is the only value the live forms actually produced in that state.
+resetSpamMemory();
+check("consent refused, so time reads zero", { ...human, timeOnSiteSec: 0 }, "accept");
+resetSpamMemory();
+check("zero from the brochure form too", { ...human, source: "/", timeOnSiteSec: 0 }, "accept");
 resetSpamMemory();
 check("long but legitimate message", { ...human, message: "x".repeat(1999) }, "accept");
 

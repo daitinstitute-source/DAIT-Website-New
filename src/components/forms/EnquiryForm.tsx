@@ -165,12 +165,19 @@ const AUDIENCE_OPTIONS = [
  */
 function readEngagement() {
   const here = typeof window !== "undefined" ? window.location.pathname : "";
+  // timeOnSiteSec is UNDEFINED, not 0, when there is nothing to measure.
+  // src/lib/spam.ts drops anything under two seconds as too fast to be human,
+  // and skips the check when the value is absent precisely because the tracker
+  // may never have run. Sending 0 defeated that: a visitor who chose "Essential
+  // only" on the cookie banner, or whose browser blocks sessionStorage, had no
+  // session record, so this reported "zero seconds on site" and every one of
+  // their enquiries was silently discarded behind a thank-you popup.
   const base = {
     leadSource: "Direct",
     landingPage: here,
     conversionPage: here,
     pagesViewed: 1,
-    timeOnSiteSec: 0,
+    timeOnSiteSec: undefined as number | undefined,
     visitor: "new",
     visitNumber: 1,
     referrer: "",
@@ -183,7 +190,7 @@ function readEngagement() {
   } catch {
     s = {};
   }
-  const start = Number(s.start) || Date.now();
+  const start = Number(s.start) || 0;
   const visit = Number(s.visit) || 1;
 
   return {
@@ -191,7 +198,8 @@ function readEngagement() {
     landingPage: (s.landing as string) || here,
     conversionPage: here,
     pagesViewed: Number(s.pages) || 1,
-    timeOnSiteSec: Math.max(0, Math.round((Date.now() - start) / 1000)),
+    // No start time means no measurement, not a measurement of zero.
+    timeOnSiteSec: start ? Math.max(0, Math.round((Date.now() - start) / 1000)) : undefined,
     visitor: visit > 1 ? "returning" : "new",
     visitNumber: visit,
     referrer: (s.referrer as string) || (typeof document !== "undefined" ? document.referrer : ""),

@@ -257,14 +257,16 @@ const labelCls =
       } catch {
         s = {};
       }
-      const start = Number(s.start) || Date.now();
+      // Undefined, never 0 — see the note in EnquiryForm.tsx. A fabricated
+      // zero here made src/lib/spam.ts discard the lead as "submitted-too-fast".
+      const start = Number(s.start) || 0;
       const visit = Number(s.visit) || 1;
       return {
         source: here,
         leadSource: (s.source as string) || "Direct",
         landingPage: (s.landing as string) || here,
         pagesViewed: Number(s.pages) || 1,
-        timeOnSiteSec: Math.max(0, Math.round((Date.now() - start) / 1000)),
+        timeOnSiteSec: start ? Math.max(0, Math.round((Date.now() - start) / 1000)) : undefined,
         visitor: visit > 1 ? "returning" : "new",
         visitNumber: visit,
         referrer: (s.referrer as string) || document.referrer,

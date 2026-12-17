@@ -238,8 +238,18 @@ export function screenLead(
   //    is client-supplied and forgeable — it raises the cost of a naive bot, it
   //    is not a wall. Undefined means the tracker never ran (privacy mode,
   //    consent refused); that is not suspicious, so the check is skipped.
+  //
+  //    ZERO IS ALSO SKIPPED, and that is the whole point of this paragraph.
+  //    This check shipped meaning to skip an absent value, but the forms were
+  //    computing `Number(s.start) || Date.now()`, so a visitor with no session
+  //    record sent a measured-looking 0 and had their enquiry silently dropped
+  //    behind a thank-you popup. The forms are fixed; this treats 0 as "no
+  //    measurement" as well, so the next client that fabricates one cannot
+  //    bring it back. Nobody submits a form in a measured zero seconds, and a
+  //    bot that posts straight to the API sends no timing at all — Turnstile,
+  //    not this, is what answers that case now.
   const seconds = lead.timeOnSiteSec;
-  if (typeof seconds === "number" && seconds >= 0 && seconds < LIMITS.minSecondsOnSite) {
+  if (typeof seconds === "number" && seconds > 0 && seconds < LIMITS.minSecondsOnSite) {
     return { action: "drop", reason: "submitted-too-fast" };
   }
 
