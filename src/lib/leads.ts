@@ -355,10 +355,14 @@ async function createDeal(env: Env, lead: LeadPayload, contactId: number | null)
 
 async function forwardWebhook(env: Env, lead: LeadPayload): Promise<boolean> {
   if (!env.LEAD_WEBHOOK_URL) return false;
+  // The Turnstile token is stripped, not forwarded. It is spent by the time we
+  // get here and worthless to anything downstream, and a CRM or automation tool
+  // is the last place a credential-shaped string should be stored.
+  const { turnstileToken: _spent, ...forwardable } = lead;
   const res = await fetch(env.LEAD_WEBHOOK_URL, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(lead),
+    body: JSON.stringify(forwardable),
   });
   return res.ok;
 }
