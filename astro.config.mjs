@@ -257,6 +257,7 @@ function blogDates() {
     const text = fs.readFileSync(new URL(file, dir), "utf8");
     const head = text.split(/^---\s*$/m)[1] ?? "";
     if (/^draft:\s*true/m.test(head)) continue;
+    /** @param {string} key */
     const pick = (key) => {
       const m = head.match(new RegExp(`^${key}:\\s*["']?(\\d{4}-\\d{2}-\\d{2})`, "m"));
       return m ? m[1] : "";
