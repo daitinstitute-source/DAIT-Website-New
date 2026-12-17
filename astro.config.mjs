@@ -1,4 +1,5 @@
 // @ts-check
+import fs from "node:fs";
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 import mdx from "@astrojs/mdx";
@@ -223,6 +224,55 @@ function devTailwindFallback() {
   };
 }
 
+/**
+ * Real <lastmod> dates for the sitemap.
+ *
+ * Google treats lastmod as a hint about what to re-crawl — but only while it
+ * trusts it. Its own guidance is that a lastmod which is "consistently
+ * inaccurate" gets ignored outright, so stamping every page with the build
+ * date would be worse than sending none: each deploy would claim the whole
+ * site changed, and the dates that ARE meaningful would be discounted with it.
+ *
+ * So lastmod is emitted ONLY where a genuine content date exists — the blog,
+ * which carries publishDate and an optional updatedDate in its frontmatter.
+ * Pages without one (homepage, programmes, consulting, policies) are published
+ * with no lastmod at all, which is valid and honest.
+ *
+ * Frontmatter is read straight off disk rather than through getCollection():
+ * this runs while the config is being evaluated, before the content layer
+ * exists. Six small files, parsed once per build.
+ */
+function blogDates() {
+  const dir = new URL("./src/content/blog/", import.meta.url);
+  /** @type {Record<string, string>} */
+  const map = {};
+  let files = [];
+  try {
+    files = fs.readdirSync(dir);
+  } catch {
+    return map; // no blog yet — every URL simply goes out without lastmod
+  }
+  for (const file of files) {
+    if (!file.endsWith(".mdx") && !file.endsWith(".md")) continue;
+    const text = fs.readFileSync(new URL(file, dir), "utf8");
+    const head = text.split(/^---\s*$/m)[1] ?? "";
+    if (/^draft:\s*true/m.test(head)) continue;
+    const pick = (key) => {
+      const m = head.match(new RegExp(`^${key}:\\s*["']?(\\d{4}-\\d{2}-\\d{2})`, "m"));
+      return m ? m[1] : "";
+    };
+    // An edit date beats the original publication date — that is what lastmod means.
+    const date = pick("updatedDate") || pick("publishDate");
+    if (date) map[file.replace(/\.mdx?$/, "")] = date;
+  }
+  return map;
+}
+
+const BLOG_DATES = blogDates();
+
+/** Newest post date — the /blog/ index genuinely changes when one is added. */
+const BLOG_INDEX_DATE = Object.values(BLOG_DATES).sort().pop();
+
 // https://astro.build/config
 export default defineConfig({
   // Static output. Per-route SSR opt-in later via `export const prerender = false`
@@ -246,6 +296,13 @@ export default defineConfig({
     sitemap({
       filter: (page) =>
         !["/brochure/", "/thank-you/", "/verify/", "/design/"].some((p) => page.includes(p)),
+      serialize(item) {
+        const path = new URL(item.url).pathname;
+        const post = path.match(/^\/blog\/([^/]+)\/$/);
+        if (post && BLOG_DATES[post[1]]) item.lastmod = BLOG_DATES[post[1]];
+        else if (path === "/blog/" && BLOG_INDEX_DATE) item.lastmod = BLOG_INDEX_DATE;
+        return item;
+      },
     }),
     icon(),
   ],
