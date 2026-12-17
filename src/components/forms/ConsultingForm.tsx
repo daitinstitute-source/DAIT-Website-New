@@ -9,6 +9,10 @@
  * and silently discards any lead where it is filled. The real company name is
  * therefore sent as `extra.companyName`. Do not rename it to `company`.
  *
+ * The honeypot's HTML input is named "hpf", not "company", because Chrome's
+ * autofill fills a field called "company" with the visitor's saved organisation
+ * and bins their enquiry. Only the wire field is called `company`.
+ *
  * Consulting-specific answers ride in `extra`, which leads.ts writes into the
  * Brevo deal notes (and into a contact attribute when an UPPERCASED one of the
  * same name exists), so nothing is dropped.
@@ -117,7 +121,7 @@ export default function ConsultingForm({
       audienceType: "other",
       message: String(fd.get("challenge") ?? fd.get("description") ?? "").trim(),
       // Honeypot. Must stay empty — see the file header.
-      company: String(fd.get("company") ?? ""),
+      company: String(fd.get("hpf") ?? ""),
       turnstileToken,
       source: typeof location !== "undefined" ? location.pathname : "",
       submittedAt: new Date().toISOString(),
@@ -202,12 +206,9 @@ export default function ConsultingForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      {/* Honeypot — bots fill it, humans never see it. Keep the name "company". */}
+      {/* Honeypot — bots fill it, humans never see it, autofill cannot name it. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label>
-          Company
-          <input type="text" name="company" tabIndex={-1} autoComplete="off" />
-        </label>
+        <input type="text" name="hpf" tabIndex={-1} autoComplete="off" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">

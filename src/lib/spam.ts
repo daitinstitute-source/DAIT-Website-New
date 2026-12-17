@@ -171,6 +171,10 @@ export function screenLead(
   prune(now);
 
   // 1. Honeypot. A hidden field only something automated fills in.
+  //    The forms post it as `company`, but their HTML input is named "hpf":
+  //    Chrome autofill fills a field called "company" with the visitor's saved
+  //    organisation — off-screen and with autocomplete="off" both ignored — and
+  //    the enquiry was then binned here. Never name the input "company" again.
   if (lead.company && lead.company.trim() !== "") {
     return { action: "drop", reason: "honeypot" };
   }

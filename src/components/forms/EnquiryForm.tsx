@@ -289,7 +289,7 @@ const phoneDigits = (s: string) => s.replace(/\D/g, "").length;
         programSlug ?? String(fd.get("programInterest") ?? "general"),
       audienceType: String(fd.get("audienceType") ?? "other"),
       message: String(fd.get("message") ?? "").trim(),
-      company: String(fd.get("company") ?? ""), // honeypot — must stay empty
+      company: String(fd.get("hpf") ?? ""), // honeypot — must stay empty
       turnstileToken,
       source: eng.conversionPage, // page the form was submitted on
       leadSource: eng.leadSource,
@@ -381,9 +381,9 @@ const phoneDigits = (s: string) => s.replace(/\D/g, "").length;
     return (
       <div>
         <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row" noValidate>
-          {/* Honeypot */}
+          {/* Honeypot — see the note on the full variant for why it is "hpf". */}
           <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-            <input type="text" name="company" tabIndex={-1} autoComplete="off" />
+            <input type="text" name="hpf" tabIndex={-1} autoComplete="off" />
           </div>
           <input name="name" type="text" required autoComplete="name" placeholder="Full name"
             aria-label="Full name" className={compactInput} />
@@ -433,12 +433,13 @@ const phoneDigits = (s: string) => s.replace(/\D/g, "").length;
       )}
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-        {/* Honeypot — visually hidden, bots fill it, humans don't */}
+        {/* Honeypot. The HTML name is deliberately meaningless: a field called
+            "company" is what Chrome's autofill fills with the visitor's saved
+            organisation — it ignores autocomplete="off" on address-shaped forms
+            and fills off-screen fields — which silently binned real enquiries.
+            The wire field is still `company`; only this name changed. */}
         <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-          <label>
-            Company
-            <input type="text" name="company" tabIndex={-1} autoComplete="off" />
-          </label>
+          <input type="text" name="hpf" tabIndex={-1} autoComplete="off" />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">

@@ -75,9 +75,12 @@ const labelCls =
       <p class="mt-1.5 text-sm leading-relaxed text-ink-500">{g.intro}</p>
 
       <form class="mt-5 space-y-4" novalidate>
-        <!-- Honeypot -->
+        <!-- Honeypot. Named "hpf", not "company": Chrome autofill fills a
+             "company" field with the visitor's saved organisation, even
+             off-screen and with autocomplete="off", and the lead is then
+             silently binned. The wire field is still `company`. -->
         <div aria-hidden="true" class="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-          <input type="text" name="company" tabindex="-1" autocomplete="off" />
+          <input type="text" name="hpf" tabindex="-1" autocomplete="off" />
         </div>
         <div>
           <label class={labelCls} for="bd-name">{g.name}</label>
@@ -336,7 +339,7 @@ const labelCls =
             message: courseTitle
               ? `Requested the ${courseTitle} brochure`
               : "Downloaded the brochure PDF",
-            company: String(fd.get("company") ?? ""), // honeypot — must stay empty
+            company: String(fd.get("hpf") ?? ""), // honeypot — must stay empty
             turnstileToken,
             brochure: doc, // asks /api/leads for a download token
             ...engagement(),
