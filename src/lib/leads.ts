@@ -160,18 +160,42 @@ async function brevoEmail(
   htmlContent: string,
   replyTo?: { email: string; name?: string },
 ): Promise<boolean> {
-  if (!env.BREVO_API_KEY) return false;
+  if (!env.BREVO_API_KEY) {
+    why("email", "BREVO_API_KEY is not set");
+    return false;
+  }
   const res = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({ sender: FROM(env), to: [to], subject, htmlContent, ...(replyTo ? { replyTo } : {}) }),
   });
+  if (!res.ok) why("email", `Brevo returned ${res.status} ${await peek(res)}`);
   return res.ok;
+}
+
+/**
+ * Why a delivery channel failed.
+ *
+ * Every channel below returned a bare false/null whether the key was absent or
+ * Brevo rejected the call, and nothing distinguished the two: the log said
+ * `email=false contact=false deal=false`, which means both "no API key is
+ * configured" and "Brevo says your key is invalid". That ambiguity cost a day.
+ */
+function why(channel: string, detail: string): void {
+  console.log(`[leads] ${channel} failed:`, detail);
+}
+
+/** First 200 characters of an error body — Brevo puts its reason there. */
+async function peek(res: Response): Promise<string> {
+  return (await res.text().catch(() => "")).slice(0, 200);
 }
 
 /** New-lead alert to the institute. */
 async function notifyInstitute(env: Env, lead: LeadPayload): Promise<boolean> {
-  if (!env.LEADS_TO_EMAIL) return false;
+  if (!env.LEADS_TO_EMAIL) {
+    why("email", "LEADS_TO_EMAIL is not set — nowhere to send the alert");
+    return false;
+  }
   const rows: Array<[string, string]> = [
     ["Name", lead.name ?? ""],
     ["Phone", lead.phone ?? ""],
@@ -216,7 +240,10 @@ async function notifyInstitute(env: Env, lead: LeadPayload): Promise<boolean> {
  * be dropped here and never appear in the CRM.
  */
 async function upsertContact(env: Env, lead: LeadPayload): Promise<number | null> {
-  if (!env.BREVO_API_KEY) return null;
+  if (!env.BREVO_API_KEY) {
+    why("contact", "BREVO_API_KEY is not set");
+    return null;
+  }
 
   const phone = normalisePhone(lead.phone);
   const email = isEmail(lead.email) ? lead.email.trim() : "";
@@ -290,7 +317,10 @@ async function upsertContact(env: Env, lead: LeadPayload): Promise<number | null
     return existing.id;
   }
 
-  if (!res.ok && res.status !== 204) return null;
+  if (!res.ok && res.status !== 204) {
+    why("contact", `Brevo returned ${res.status} ${await peek(res)}`);
+    return null;
+  }
 
   const ident = email || phone;
   const look = await fetch(
@@ -309,7 +339,10 @@ async function upsertContact(env: Env, lead: LeadPayload): Promise<number | null
  * Brevo accounts treat them as read-only on create.
  */
 async function createDeal(env: Env, lead: LeadPayload, contactId: number | null): Promise<boolean> {
-  if (!env.BREVO_API_KEY) return false;
+  if (!env.BREVO_API_KEY) {
+    why("deal", "BREVO_API_KEY is not set");
+    return false;
+  }
   const apiKey = env.BREVO_API_KEY;
 
   const extras = Object.entries(lead.extra ?? {}).map(([k, v]) => `${k}: ${v}`);
@@ -350,6 +383,7 @@ async function createDeal(env: Env, lead: LeadPayload, contactId: number | null)
   // defaults to the first stage ("New") of the only pipeline — exactly where a fresh
   // lead belongs. Accounts that do accept the ids keep honouring them.
   if (res.status === 400 && (env.BREVO_PIPELINE_ID || env.BREVO_STAGE_ID)) res = await post(false);
+  if (!res.ok) why("deal", `Brevo returned ${res.status} ${await peek(res)}`);
   return res.ok;
 }
 
