@@ -353,12 +353,21 @@ const labelCls =
         // generic send failure, which would leave them with nothing to fix.
         if (!res.ok) {
           const err = (await res.json().catch(() => null)) as { error?: string } | null;
+          console.info("[dait] lead response:", res.status, err);
           turnstile?.reset();
           fail(err?.error || dialog.dataset.errSend || "");
           return;
         }
 
-        const body = (await res.json().catch(() => ({}))) as { brochureToken?: string };
+        const body = (await res.json().catch(() => ({}))) as {
+          brochureToken?: string;
+          notified?: boolean;
+          contacted?: boolean;
+          dealt?: boolean;
+        };
+        // See the note in EnquiryForm.tsx: no flags at all means spam.ts
+        // dropped the lead and the brochure was never actually filed.
+        console.info("[dait] lead response:", res.status, body);
         if (!body.brochureToken) {
           // The lead is filed, so never say it failed — but the file cannot be
           // served without a token, so point them somewhere that works.

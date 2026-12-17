@@ -149,8 +149,21 @@ export default function ConsultingForm({
       // the visitor — "Indian mobile numbers are 10 digits starting with 6, 7,
       // 8 or 9". Show that instead of the generic failure, or the one person
       // who mistyped a digit is told to go and use WhatsApp.
+      const body = (await res.json().catch(() => null)) as
+        | { error?: string; notified?: boolean; contacted?: boolean; dealt?: boolean }
+        | null;
+      // What the pipeline actually did, in the browser console. The response
+      // body is already visible to anyone who submits (Network tab), so this
+      // discloses nothing new — it makes a half-landed lead readable without a
+      // Vercel login, which is what cost two days of guessing:
+      //   {ok:true} with NO flags  -> src/lib/spam.ts dropped it (duplicate,
+      //                               honeypot, …). Never reached Brevo.
+      //   {ok:true, contacted:…}   -> accepted; the flags say which channel
+      //                               refused it.
+      //   {ok:false, error:…}      -> rejected; the error is shown on screen.
+      console.info("[dait] lead response:", res.status, body);
+
       if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as { error?: string } | null;
         newChallenge();
         if (body?.error) {
           setStatus("error");
