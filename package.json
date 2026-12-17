@@ -13,7 +13,8 @@
     "audit:onpage": "node scripts/onpage.mjs",
     "test:brevo": "node scripts/test-brevo.mjs",
     "brevo:pipelines": "node scripts/brevo-pipelines.mjs",
-    "chat:knowledge": "node scripts/build-chat-knowledge.mjs"
+    "chat:knowledge": "node scripts/build-chat-knowledge.mjs",
+    "leads:recover": "node scripts/recover-leads.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.3.0",
