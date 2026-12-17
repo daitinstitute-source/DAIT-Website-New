@@ -18,6 +18,8 @@
  * reloads the page and loses the enquiry.
  */
 import { useEffect, useState, type FormEvent } from "react";
+import { siteConfig } from "../../config/site";
+import TurnstileField from "./TurnstileField";
 
 type Variant = "consultation" | "partner";
 type Status = "idle" | "submitting" | "error";
@@ -60,6 +62,12 @@ export default function ConsultingForm({
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+
+  // Single-use token — see the note in EnquiryForm.tsx. Any failed submit has
+  // to request a fresh challenge or the retry spends a dead token.
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileNonce, setTurnstileNonce] = useState(0);
+  const newChallenge = () => setTurnstileNonce((n) => n + 1);
 
   const isPartner = variant === "partner";
   const id = formId ?? (isPartner ? "Partner enquiry" : "Business consultation");
@@ -110,6 +118,7 @@ export default function ConsultingForm({
       message: String(fd.get("challenge") ?? fd.get("description") ?? "").trim(),
       // Honeypot. Must stay empty — see the file header.
       company: String(fd.get("company") ?? ""),
+      turnstileToken,
       source: typeof location !== "undefined" ? location.pathname : "",
       submittedAt: new Date().toISOString(),
       ...eng,
@@ -142,6 +151,7 @@ export default function ConsultingForm({
       // who mistyped a digit is told to go and use WhatsApp.
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        newChallenge();
         if (body?.error) {
           setStatus("error");
           setError(body.error);
@@ -151,6 +161,7 @@ export default function ConsultingForm({
       }
       setDone(true);
     } catch {
+      newChallenge();
       setStatus("error");
       setError(
         "Something went wrong sending that. Please email info@daitinstitute.com and we'll pick it up.",
@@ -368,6 +379,13 @@ export default function ConsultingForm({
           {error}
         </p>
       )}
+
+      <TurnstileField
+        siteKey={siteConfig.turnstileSiteKey}
+        onToken={setTurnstileToken}
+        resetSignal={turnstileNonce}
+        action={isPartner ? "partner" : "consulting"}
+      />
 
       <button
         type="submit"

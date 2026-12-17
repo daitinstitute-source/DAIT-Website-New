@@ -46,6 +46,7 @@ const labelCls =
   data-err-send={g.errSend}
   data-label-submit={g.submit}
   data-label-sending={g.sending}
+  data-turnstile-key={siteConfig.turnstileSiteKey}
   class="brochure-dialog w-[min(30rem,calc(100vw-2rem))] rounded-2xl border border-border bg-surface-75 p-0 shadow-lg backdrop:bg-dark-950/60 backdrop:backdrop-blur-sm"
 >
   <div class="relative p-6 sm:p-7">
@@ -100,6 +101,8 @@ const labelCls =
         </div>
 
         <p data-brochure-error role="alert" class="hidden text-sm text-red-600"></p>
+
+        <div data-brochure-turnstile></div>
 
         <button
           type="submit"
@@ -156,6 +159,8 @@ const labelCls =
 </style>
 
 <script>
+  import { mountTurnstile } from "../../lib/turnstile-widget";
+
   (() => {
     const dialog = document.getElementById("brochure-download") as HTMLDialogElement | null;
     if (!dialog || typeof dialog.showModal !== "function") return;
@@ -186,6 +191,30 @@ const labelCls =
     const errorEl = dialog.querySelector("[data-brochure-error]") as HTMLElement;
     const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
     const submitLabel = dialog.querySelector("[data-brochure-submit-label]") as HTMLElement;
+
+    /**
+     * Turnstile. Mounted on first open rather than at page load: this dialog is
+     * display:none until then, and a widget rendered into a hidden box can
+     * measure itself wrong. The token is single use, so a failed submit must
+     * ask for another — see src/lib/turnstile-widget.ts.
+     */
+    const turnstileHost = dialog.querySelector("[data-brochure-turnstile]") as HTMLElement | null;
+    const turnstileKey = dialog.dataset.turnstileKey ?? "";
+    let turnstileToken = "";
+    let turnstile: Awaited<ReturnType<typeof mountTurnstile>> = null;
+    let turnstileMounted = false;
+
+    async function ensureTurnstile() {
+      if (turnstileMounted || !turnstileHost || !turnstileKey) return;
+      turnstileMounted = true;
+      turnstile = await mountTurnstile(turnstileHost, {
+        siteKey: turnstileKey,
+        action: "brochure",
+        onToken: (t) => {
+          turnstileToken = t;
+        },
+      });
+    }
     const steps = {
       form: dialog.querySelector('[data-brochure-step="form"]') as HTMLElement,
       done: dialog.querySelector('[data-brochure-step="done"]') as HTMLElement,
@@ -266,6 +295,7 @@ const labelCls =
 
       show("form");
       dialog.showModal();
+      void ensureTurnstile();
       (form.elements.namedItem("name") as HTMLInputElement | null)?.focus();
     });
 
@@ -305,6 +335,7 @@ const labelCls =
               ? `Requested the ${courseTitle} brochure`
               : "Downloaded the brochure PDF",
             company: String(fd.get("company") ?? ""), // honeypot — must stay empty
+            turnstileToken,
             brochure: doc, // asks /api/leads for a download token
             ...engagement(),
             submittedAt: new Date().toISOString(),
@@ -320,6 +351,7 @@ const labelCls =
         // generic send failure, which would leave them with nothing to fix.
         if (!res.ok) {
           const err = (await res.json().catch(() => null)) as { error?: string } | null;
+          turnstile?.reset();
           fail(err?.error || dialog.dataset.errSend || "");
           return;
         }

@@ -14,6 +14,7 @@
  */
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { siteConfig, whatsappLink } from "../../config/site";
+import TurnstileField from "./TurnstileField";
 
 interface Props {
   programSlug?: string;
@@ -255,6 +256,14 @@ const phoneDigits = (s: string) => s.replace(/\D/g, "").length;
   const [error, setError] = useState<string>("");
   const [done, setDone] = useState(false);
 
+  // Turnstile. The token is single use and expires, so every failed submit
+  // bumps turnstileNonce to fetch a fresh one — otherwise the retry sends a
+  // token the server has already spent and the visitor sees a form that
+  // "works" once and then refuses them.
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileNonce, setTurnstileNonce] = useState(0);
+  const newChallenge = () => setTurnstileNonce((n) => n + 1);
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus("submitting");
@@ -273,6 +282,7 @@ const phoneDigits = (s: string) => s.replace(/\D/g, "").length;
       audienceType: String(fd.get("audienceType") ?? "other"),
       message: String(fd.get("message") ?? "").trim(),
       company: String(fd.get("company") ?? ""), // honeypot — must stay empty
+      turnstileToken,
       source: eng.conversionPage, // page the form was submitted on
       leadSource: eng.leadSource,
       landingPage: eng.landingPage,
@@ -313,6 +323,7 @@ const phoneDigits = (s: string) => s.replace(/\D/g, "").length;
       // who mistyped a digit is told to go and use WhatsApp.
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        newChallenge();
         setStatus("error");
         setError(
           body?.error ||
@@ -325,6 +336,7 @@ const phoneDigits = (s: string) => s.replace(/\D/g, "").length;
       setStatus("idle");
       setDone(true); // popup replaces the old /thank-you/ redirect
     } catch (err) {
+      newChallenge();
       setStatus("error");
       setError(
         "Something went wrong sending your enquiry. Please try WhatsApp or call us instead.",
@@ -364,6 +376,12 @@ const phoneDigits = (s: string) => s.replace(/\D/g, "").length;
             {status === "submitting" ? "Sending…" : "Book my visit"}
           </button>
         </form>
+        <TurnstileField
+          siteKey={siteConfig.turnstileSiteKey}
+          onToken={setTurnstileToken}
+          resetSignal={turnstileNonce}
+          action="enquiry-compact"
+        />
         {status === "error" && (
           <p role="alert" className="mt-2 text-sm text-red-600">
             {error}
@@ -473,6 +491,13 @@ const phoneDigits = (s: string) => s.replace(/\D/g, "").length;
             {error}
           </p>
         )}
+
+        <TurnstileField
+          siteKey={siteConfig.turnstileSiteKey}
+          onToken={setTurnstileToken}
+          resetSignal={turnstileNonce}
+          action="enquiry"
+        />
 
         <button
           type="submit"

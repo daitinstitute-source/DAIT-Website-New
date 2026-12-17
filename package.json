@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "test:spam": "node scripts/test-spam.mjs",
+    "test:turnstile": "node scripts/test-turnstile.mjs",
     "audit:onpage": "node scripts/onpage.mjs",
     "test:brevo": "node scripts/test-brevo.mjs",
     "brevo:pipelines": "node scripts/brevo-pipelines.mjs",

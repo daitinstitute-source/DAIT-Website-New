@@ -29,6 +29,7 @@
 
 import { mintBrochureToken, brochureSecret } from "./brochure.js";
 import { screenLead, type LeadContext } from "./spam.js";
+import { verifyTurnstile } from "./turnstile.js";
 
 export type { LeadContext } from "./spam.js";
 
@@ -43,6 +44,11 @@ export interface Env {
   LEAD_WEBHOOK_URL?: string;
   /** HMAC key for brochure download tokens. Falls back to BREVO_API_KEY. */
   BROCHURE_SECRET?: string;
+  /**
+   * Cloudflare Turnstile secret. UNSET MEANS VERIFICATION IS SKIPPED — see the
+   * header of src/lib/turnstile.ts for why that is the deliberate default.
+   */
+  TURNSTILE_SECRET_KEY?: string;
 }
 
 export interface LeadPayload {
@@ -59,6 +65,11 @@ export interface LeadPayload {
    */
   brochure?: string;
   company?: string; // honeypot
+  /**
+   * Cloudflare Turnstile token from the widget. Verified in src/lib/turnstile.ts
+   * and never stored or forwarded — it is single use and worthless afterwards.
+   */
+  turnstileToken?: string;
   source?: string; // page the form was submitted on (conversion page)
   // First-party engagement (from the BaseLayout session tracker):
   leadSource?: string; // main source: Direct / Google / Facebook / Referral: … / WhatsApp
@@ -371,6 +382,17 @@ export async function handleLead(
   }
   if (screen.action === "reject") {
     return result({ ok: false, error: screen.message }, 422);
+  }
+
+  // Turnstile runs AFTER spam.ts, not before: spam.ts is synchronous and free,
+  // so there is no reason to spend a network round trip proving that something
+  // with a filled honeypot came from a real browser. Everything that gets this
+  // far looks like a genuine enquiry, and this is the check that decides
+  // whether a real browser actually produced it.
+  const human = await verifyTurnstile(lead.turnstileToken, env.TURNSTILE_SECRET_KEY, ctx.ip);
+  if (!human.ok) {
+    console.log("[leads] turnstile:", human.reason, "|", lead.source ?? "");
+    return result({ ok: false, error: human.message }, 422);
   }
 
   // Fan out; never fail the user if a downstream is flaky.

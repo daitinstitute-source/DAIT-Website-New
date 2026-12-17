@@ -436,6 +436,19 @@ export const siteConfig = {
     ga4Id: import.meta.env.PUBLIC_GA4_ID || "", // leave blank — GA4 comes via GTM (avoids double-counting)
     metaPixelId: import.meta.env.PUBLIC_META_PIXEL_ID || "", // blank disables Meta Pixel
   },
+
+  /**
+   * Cloudflare Turnstile — the PUBLIC half of the key pair. It is rendered into
+   * the page, so there is nothing to protect here; the secret lives only in
+   * TURNSTILE_SECRET_KEY in the Vercel project and never touches this repo.
+   *
+   * Blank disables the widget everywhere, which is what makes it safe to ship:
+   * src/lib/turnstile.ts skips verification when no secret is configured, so
+   * the two halves can be switched on in either order without a window where
+   * real enquiries are rejected.
+   */
+  turnstileSiteKey:
+    import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "0x4AAAAAAG0EhVBxBKn8DxC6",
 } as const;
 
 /** Build a wa.me click-to-chat URL. Returns "" if no number configured. */
