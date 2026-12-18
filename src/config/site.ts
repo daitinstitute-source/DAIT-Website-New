@@ -83,9 +83,9 @@ export const siteConfig = {
   url: PUBLIC_SITE_URL,
 
   // ✅ LIVE since 18 Dec 2026, on the owner's go-ahead. Search engines index the
-  // site; AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended…) are
-  // still blocked by name in public/robots.txt — revisit that only when the
-  // founder is public. Turning this back to false does NOT re-hide the site on
+  // site, and so do the AI answer engines: the crawler block came off later the
+  // same day, once the endorsements were hidden and his name was nowhere on the
+  // site. Turning this back to false does NOT re-hide the site on
   // its own: robots.txt and vercel.json were changed with it. See GO-LIVE.md.
   allowIndexing: true,
 
