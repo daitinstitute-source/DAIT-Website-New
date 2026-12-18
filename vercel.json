@@ -9,7 +9,17 @@
       "permanent": true
     },
     {
+      "source": "/programs/ai-led-software-development/",
+      "destination": "/programs/software-development-course-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
       "source": "/programs/data-analytics-and-ai",
+      "destination": "/programs/data-analytics-course-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
+      "source": "/programs/data-analytics-and-ai/",
       "destination": "/programs/data-analytics-course-sambhaji-nagar/",
       "permanent": true
     },
@@ -19,7 +29,17 @@
       "permanent": true
     },
     {
+      "source": "/programs/ai-ml-and-computer-vision/",
+      "destination": "/programs/ai-machine-learning-course-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
       "source": "/programs/cloud-devops-and-security",
+      "destination": "/programs/cloud-computing-course-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
+      "source": "/programs/cloud-devops-and-security/",
       "destination": "/programs/cloud-computing-course-sambhaji-nagar/",
       "permanent": true
     },
@@ -29,7 +49,17 @@
       "permanent": true
     },
     {
+      "source": "/programs/ai-led-digital-marketing/",
+      "destination": "/programs/digital-marketing-course-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
       "source": "/software-development-course-sambhaji-nagar",
+      "destination": "/programs/software-development-course-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
+      "source": "/software-development-course-sambhaji-nagar/",
       "destination": "/programs/software-development-course-sambhaji-nagar/",
       "permanent": true
     },
@@ -39,7 +69,17 @@
       "permanent": true
     },
     {
+      "source": "/data-analytics-course-sambhaji-nagar/",
+      "destination": "/programs/data-analytics-course-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
       "source": "/ai-machine-learning-course-sambhaji-nagar",
+      "destination": "/programs/ai-machine-learning-course-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
+      "source": "/ai-machine-learning-course-sambhaji-nagar/",
       "destination": "/programs/ai-machine-learning-course-sambhaji-nagar/",
       "permanent": true
     },
@@ -49,7 +89,17 @@
       "permanent": true
     },
     {
+      "source": "/cloud-computing-course-sambhaji-nagar/",
+      "destination": "/programs/cloud-computing-course-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
       "source": "/digital-marketing-course-sambhaji-nagar",
+      "destination": "/programs/digital-marketing-course-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
+      "source": "/digital-marketing-course-sambhaji-nagar/",
       "destination": "/programs/digital-marketing-course-sambhaji-nagar/",
       "permanent": true
     },
@@ -59,7 +109,17 @@
       "permanent": true
     },
     {
+      "source": "/business-consulting/b2b-growth-strategy/",
+      "destination": "/business-consulting/b2b-growth-strategy-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
       "source": "/business-consulting/corporate-training-coaching",
+      "destination": "/business-consulting/corporate-training-coaching-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
+      "source": "/business-consulting/corporate-training-coaching/",
       "destination": "/business-consulting/corporate-training-coaching-sambhaji-nagar/",
       "permanent": true
     },
@@ -69,7 +129,17 @@
       "permanent": true
     },
     {
+      "source": "/business-consulting/demand-generation-abm/",
+      "destination": "/business-consulting/demand-generation-abm-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
       "source": "/business-consulting/manufacturing-b2b-growth",
+      "destination": "/business-consulting/manufacturing-b2b-growth-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
+      "source": "/business-consulting/manufacturing-b2b-growth/",
       "destination": "/business-consulting/manufacturing-b2b-growth-sambhaji-nagar/",
       "permanent": true
     },
@@ -79,7 +149,17 @@
       "permanent": true
     },
     {
+      "source": "/business-consulting/sales-enablement-pipeline/",
+      "destination": "/business-consulting/sales-enablement-pipeline-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
       "source": "/business-consulting/technology-vendor-advisory",
+      "destination": "/business-consulting/technology-vendor-advisory-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
+      "source": "/business-consulting/technology-vendor-advisory/",
       "destination": "/business-consulting/technology-vendor-advisory-sambhaji-nagar/",
       "permanent": true
     }
