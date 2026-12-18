@@ -62,9 +62,27 @@ Then on the live domain:
 curl -sI https://daitinstitute.com/ | grep -i x-robots-tag
 ```
 
-Finally, in Google Search Console: add the property, submit
-`https://daitinstitute.com/sitemap-index.xml`, and request indexing on the
-homepage and the five program pages.
+Finally, Google Search Console.
+
+**Already done (2026-12-18):** the property is verified. The token lives in
+`src/config/site.ts` as `googleSiteVerification` and is served in the head of
+every page, so verification survives any DNS change. It went through even with
+`Disallow: /` in place — Google's docs do not say whether the verification
+fetch respects robots.txt, and in practice it did not block it.
+
+**Must be redone AFTER the switches above:** the sitemap. It was submitted on
+2026-12-18 and Search Console answered "Couldn't fetch" — correctly, because
+`Disallow: /` covers `/sitemap-index.xml` itself, so Google was never allowed
+to read it. That is not a fault to debug; it is the pre-launch block working.
+Once robots.txt is swapped:
+
+1. Resubmit `https://www.daitinstitute.com/sitemap-index.xml` (**www** — the
+   site 308-redirects non-www, and the sitemap canonicalises to www).
+2. Confirm it reports Success and 26 discovered URLs.
+3. Request indexing on the homepage and the five programme pages.
+
+Only seven sitemap URLs carry `<lastmod>` — the blog posts and the blog index.
+That is deliberate; see the comment above `blogDates()` in `astro.config.mjs`.
 
 ---
 
