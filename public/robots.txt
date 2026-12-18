@@ -1,15 +1,22 @@
-# ⛔ PRE-LAUNCH: site is NOT public yet. Block every crawler until go-live.
+# daitinstitute.com — LIVE since 18 December 2026.
 #
-# This file is only ONE of FOUR indexing blocks. Swapping it alone will NOT
-# make the site indexable — the pages still carry a noindex meta tag and
-# Vercel still sends an X-Robots-Tag header.
+# OPTION A of the two written in this file's pre-launch version: open to search
+# engines, AI crawlers and answer engines still blocked by name.
 #
-# Follow GO-LIVE.md in the repo root. It lists all four, in order, with the
-# commands to verify each one.
+# Why the AI block stays: the site teaches AEO/GEO, and an AI crawler reading
+# these pages is how the founder's name would surface in an AI answer alongside
+# DAIT. He has not made that association public. Revisit when he does — being
+# absent from AI answer engines costs real citation visibility.
+#
+# To re-block everything (take the site private again), it is NOT enough to put
+# "Disallow: /" back here: Google will not re-fetch pages it is told not to
+# crawl, so it never sees a noindex. Follow GO-LIVE.md in reverse — robots.txt,
+# siteConfig.allowIndexing and the vercel.json X-Robots-Tag together.
 
 # --- Search engines ---
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /thank-you/
 
 # --- AI crawlers / answer engines (block training + AI search listing) ---
 User-agent: GPTBot
@@ -57,44 +64,6 @@ Disallow: /
 User-agent: Meta-ExternalAgent
 Disallow: /
 
-# ============================================================================
-# LIVE version (swap in at go-live) — PICK ONE OF THE TWO OPTIONS BELOW.
-#
-# The Sitemap line must use the SAME host the site canonicalises to. That is
-# currently https://www.daitinstitute.com (non-www 308-redirects to www), so
-# the www form below is correct. If the primary domain in Vercel is ever
-# changed to non-www, change this line with it.
-#
-# ---------------------------------------------------------------------------
-# OPTION A — open to search engines, AI crawlers still blocked (RECOMMENDED)
-#
-# Keeps everything from "AI crawlers / answer engines" above exactly as it is,
-# and replaces ONLY the first "User-agent: * / Disallow: /" block with:
-#
-# User-agent: *
-# Allow: /
-# Disallow: /thank-you/
-#
-# Sitemap: https://www.daitinstitute.com/sitemap-index.xml
-#
-# Google and Bing crawl normally; ChatGPT, Perplexity, Claude and the rest
-# stay out. This matches the standing instruction that the founder is not to
-# be associated with DAIT by AI engines until that is made public. Being
-# blocked from AI answer engines costs some citation visibility, so revisit it
-# once the founder is public.
-#
-# ---------------------------------------------------------------------------
-# OPTION B — open to everything, including AI crawlers
-#
-# Replace the ENTIRE file above with just:
-#
-# User-agent: *
-# Allow: /
-# Disallow: /thank-you/
-#
-# Sitemap: https://www.daitinstitute.com/sitemap-index.xml
-#
-# Do NOT pick this one while the founder is hidden: the site teaches AEO/GEO
-# and an AI crawler reading the pages is how the founder's name would surface
-# in an AI answer alongside DAIT.
-# ============================================================================
+# The host must match the one the site canonicalises to — non-www 308-redirects
+# to www. If the primary domain in Vercel ever changes, change this with it.
+Sitemap: https://www.daitinstitute.com/sitemap-index.xml

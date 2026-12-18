@@ -82,11 +82,12 @@ export const siteConfig = {
   shortName: "DAIT",
   url: PUBLIC_SITE_URL,
 
-  // ⛔ LAUNCH GATE — while false, EVERY page is noindex/nofollow and all crawlers
-  // (Google, Bing AND AI bots: GPTBot, PerplexityBot, ClaudeBot, Google-Extended…)
-  // are blocked. Flip to true ONLY on the owner's green signal, then also switch
-  // public/robots.txt and public/_headers to their "live" versions.
-  allowIndexing: false,
+  // ✅ LIVE since 18 Dec 2026, on the owner's go-ahead. Search engines index the
+  // site; AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended…) are
+  // still blocked by name in public/robots.txt — revisit that only when the
+  // founder is public. Turning this back to false does NOT re-hide the site on
+  // its own: robots.txt and vercel.json were changed with it. See GO-LIVE.md.
+  allowIndexing: true,
 
   /**
    * Search-engine ownership verification.
@@ -389,14 +390,20 @@ export const siteConfig = {
      * not introduce him but still carries his name five times. That is his
      * decision, taken with the trade-off stated.
      *
-     * His no-indexing condition is still met the other way: the pre-launch
-     * blocks (robots.txt, noindex, X-Robots-Tag, _headers) keep search and
-     * AI crawlers off the whole site. Lifting those is a separate ask.
+     * TURNED OFF AT GO-LIVE (18 Dec 2026). The pre-launch crawler blocks were
+     * what kept his name out of the index while this was on; opening the site
+     * to Google would have published those five quotes. Asked which he wanted,
+     * he chose to hide the endorsements and go live: "hide the endorsement
+     * section until i say live... and live with go live as-is".
+     *
+     * Turning it back on is one boolean — src/data/endorsements.ts is intact
+     * and all five have consent: true. Do it only when he says so, and know
+     * that the site is now indexed, so it publishes his name immediately.
      *
      * Controls the EndorsementsTabs panel on / and the Endorsements grid
      * on /why-dait/, plus the section tone either side of them.
      */
-    showEndorsements: true,
+    showEndorsements: false,
     /**
      * TEMPORARY - the registered company name is hidden at the owners
      * request (7 Dec 2026). Set to true to restore it in both places it
