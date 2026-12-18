@@ -208,6 +208,16 @@ const metaPixel = trackingEnabled ? siteConfig.analytics.metaPixelId : "";
     <meta name="description" content={description} />
     {keywords.length > 0 && <meta name="keywords" content={keywords.join(", ")} />}
     <link rel="canonical" href={canonical} />
+    {/* Ownership proof for Search Console / Bing Webmaster Tools. Deliberately
+        OUTSIDE the blockIndexing branch: verifying ownership is not the same as
+        inviting a crawl, and the tag must already be in place when the site
+        opens. Each renders only when its token is configured. */}
+    {siteConfig.googleSiteVerification && (
+      <meta name="google-site-verification" content={siteConfig.googleSiteVerification} />
+    )}
+    {siteConfig.bingSiteVerification && (
+      <meta name="msvalidate.01" content={siteConfig.bingSiteVerification} />
+    )}
     {
       blockIndexing && (
         <>

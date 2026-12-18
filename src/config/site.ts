@@ -88,6 +88,26 @@ export const siteConfig = {
   // public/robots.txt and public/_headers to their "live" versions.
   allowIndexing: false,
 
+  /**
+   * Search-engine ownership verification.
+   *
+   * These prove to Google and Bing that the domain is yours; they do NOT make
+   * the site indexable and are unaffected by allowIndexing above. Both are
+   * emitted only when set, so an empty value adds nothing to the page.
+   *
+   * ⚠️ The meta-tag method needs the crawler to FETCH the homepage, and the
+   * live robots.txt currently answers "Disallow: /" to everyone. So this tag
+   * cannot verify anything until go-live. Before then, verify with a DNS TXT
+   * record instead — robots.txt has no say over DNS. Setting it now is still
+   * worthwhile: it becomes the permanent proof the moment the site opens, and
+   * it survives a DNS provider change.
+   *
+   * Set PUBLIC_GOOGLE_SITE_VERIFICATION / PUBLIC_BING_SITE_VERIFICATION in
+   * Vercel (Production) to the token value ONLY — not the whole meta tag.
+   */
+  googleSiteVerification: import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION || "",
+  bingSiteVerification: import.meta.env.PUBLIC_BING_SITE_VERIFICATION || "",
+
   tagline: "Industry-Aligned Training for AI & Tech Careers",
   description:
     "DAIT Institute — industry-aligned IT & AI training in Sambhaji Nagar. Practical, project-first programs in Software Development, Data Science & AI, Cloud/DevOps/Security, and Digital Marketing — led by an IIM-Raipur-trained founder, with real projects and placement support.",
