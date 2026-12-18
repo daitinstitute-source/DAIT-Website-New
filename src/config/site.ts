@@ -105,7 +105,9 @@ export const siteConfig = {
    * Set PUBLIC_GOOGLE_SITE_VERIFICATION / PUBLIC_BING_SITE_VERIFICATION in
    * Vercel (Production) to the token value ONLY — not the whole meta tag.
    */
-  googleSiteVerification: import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION || "",
+  googleSiteVerification:
+    import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION ||
+    "o3tqgTK8DD8nRSDVntVzgbIpOXhZTUqjSJtyRhd0hvc",
   bingSiteVerification: import.meta.env.PUBLIC_BING_SITE_VERIFICATION || "",
 
   tagline: "Industry-Aligned Training for AI & Tech Careers",
