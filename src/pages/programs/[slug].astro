@@ -2,10 +2,10 @@
 import { getCollection } from "astro:content";
 import type { GetStaticPaths } from "astro";
 import type { WithContext, Course, BreadcrumbList, FAQPage, Thing } from "schema-dts";
-import BaseLayout from "../layouts/BaseLayout.astro";
-import ProgramLayout from "../layouts/ProgramLayout.astro";
-import { siteConfig } from "../config/site";
-import { canonicalUrl, programUrl } from "../lib/seo";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProgramLayout from "../../layouts/ProgramLayout.astro";
+import { siteConfig } from "../../config/site";
+import { canonicalUrl, programUrl } from "../../lib/seo";
 
 export const getStaticPaths = (async () => {
   const programs = await getCollection("programs");

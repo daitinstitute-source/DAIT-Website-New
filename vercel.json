@@ -5,32 +5,52 @@
   "redirects": [
     {
       "source": "/programs/ai-led-software-development",
-      "destination": "/software-development-course-sambhaji-nagar/",
+      "destination": "/programs/software-development-course-sambhaji-nagar/",
       "permanent": true
     },
     {
       "source": "/programs/data-analytics-and-ai",
-      "destination": "/data-analytics-course-sambhaji-nagar/",
+      "destination": "/programs/data-analytics-course-sambhaji-nagar/",
       "permanent": true
     },
     {
       "source": "/programs/ai-ml-and-computer-vision",
-      "destination": "/ai-machine-learning-course-sambhaji-nagar/",
+      "destination": "/programs/ai-machine-learning-course-sambhaji-nagar/",
       "permanent": true
     },
     {
       "source": "/programs/cloud-devops-and-security",
-      "destination": "/cloud-computing-course-sambhaji-nagar/",
+      "destination": "/programs/cloud-computing-course-sambhaji-nagar/",
       "permanent": true
     },
     {
       "source": "/programs/ai-led-digital-marketing",
-      "destination": "/digital-marketing-course-sambhaji-nagar/",
+      "destination": "/programs/digital-marketing-course-sambhaji-nagar/",
       "permanent": true
     },
     {
-      "source": "/programs/digital-marketing-course-sambhaji-nagar",
-      "destination": "/digital-marketing-course-sambhaji-nagar/",
+      "source": "/software-development-course-sambhaji-nagar",
+      "destination": "/programs/software-development-course-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
+      "source": "/data-analytics-course-sambhaji-nagar",
+      "destination": "/programs/data-analytics-course-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
+      "source": "/ai-machine-learning-course-sambhaji-nagar",
+      "destination": "/programs/ai-machine-learning-course-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
+      "source": "/cloud-computing-course-sambhaji-nagar",
+      "destination": "/programs/cloud-computing-course-sambhaji-nagar/",
+      "permanent": true
+    },
+    {
+      "source": "/digital-marketing-course-sambhaji-nagar",
+      "destination": "/programs/digital-marketing-course-sambhaji-nagar/",
       "permanent": true
     },
     {

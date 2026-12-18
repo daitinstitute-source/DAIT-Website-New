@@ -31,7 +31,7 @@ export function canonicalUrl(pathname: string): string {
  * routes win over dynamic ones in Astro regardless.
  */
 export function programUrl(slug: string): string {
-  return `/${slug}/`;
+  return `/programs/${slug}/`;
 }
 
 /** Absolute URL for an asset path (og images etc.). */
