@@ -45,7 +45,7 @@ this site does with them, but it is a grant, not an absence of rights.
    possessive ("our students").
 2. Never use a stock photo in the logo, favicon or anything trade-mark-like.
 
-## Blog covers
+## Blog covers and in-article photos
 
 All cropped to 1200x675 (the house standard the blog detail page renders at
 `aspect-[16/9]` and reuses as the OG image).
@@ -57,6 +57,7 @@ All cropped to 1200x675 (the house standard the blog detail page renders at
 | `public/images/blog/fresher-vs-professional.jpg` | [Focused tutor and student doing homework assignment using laptop](https://www.pexels.com/photo/focused-tutor-and-student-doing-homework-assignment-using-laptop-4308095/) | Ketut Subiyanto |
 | `public/images/blog/how-to-become-a-data-analyst.jpg` | [Statistics Displayed on a Monitor](https://www.pexels.com/photo/statistics-displayed-on-a-monitor-5466250/) | Antoni Shkraba |
 | `public/images/blog/will-ai-replace-developers.jpg` | [Man Writing a Code on a Computer and Laptop](https://www.pexels.com/photo/man-writing-a-code-on-a-computer-and-laptop-9553905/) | Mikhail Fesenko |
+| `public/images/blog/data-analyst-at-work.jpg` | [Woman Coding on Computer](https://www.pexels.com/photo/woman-coding-on-computer-3861958/) | ThisIsEngineering |
 
 ## Not recorded here
 

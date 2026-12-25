@@ -16,36 +16,102 @@ takeaways:
   - "The salary jump comes from the portfolio, not the certificate."
 image: "/images/blog/how-to-become-a-data-analyst.jpg"
 imageAlt: "A laptop showing a quarterly revenue chart, with printed charts and a notebook on the desk"
+faqs:
+  - q: "Do I need a maths or engineering degree to become a data analyst?"
+    a: "No. Data analyst is one of the few technical roles a non-engineering graduate can enter within a year. What the work needs is comfort with SQL, a spreadsheet and one dashboard tool, plus the business sense to know which question is worth asking. A B.Tech or MCA background tends to start at the upper end of the salary band, but it is not an entry requirement."
+  - q: "Has AI made data analysts redundant?"
+    a: "No, but it has changed which analysts get hired. AI now handles much of the mechanical work that used to fill a junior analyst's week — drafting a SQL query, cleaning a messy column, generating a standard chart. The jobs under pressure are pure report-refreshing roles. The jobs growing are analysts who use AI to move faster and then apply judgement on top, because deciding which question to ask and spotting an implausible answer are still human work."
+  - q: "How long does it take to become job-ready as a data analyst in India?"
+    a: "About six months of structured study from zero, including the time needed to build a portfolio of three or four real projects. That holds whether you study full-time as a fresh graduate or on weekends alongside a job. The portfolio is the part that takes the longest and the part that actually gets you shortlisted."
+  - q: "What salary can a fresher data analyst expect in India?"
+    a: "Entry-level data analyst salaries in India generally sit around 3.5 to 6 lakh per annum. Candidates who combine SQL, Python and Power BI with a portfolio of real projects report offers in the 6 to 9 lakh range, including from non-tier-1 colleges. Senior and lead analysts cross 10 to 20 lakh. These are market averages compiled from sources such as AmbitionBox and Glassdoor and are indicative rather than guaranteed."
+  - q: "Should I learn Power BI or Tableau?"
+    a: "Learn one properly rather than both badly. Power BI dominates Indian enterprises, so it is the safer default if you are job-hunting in India. Tableau appears more often at global product companies and consulting firms. Either way, what matters in an interview is data modelling and dashboards designed for a reader, not the number of tools on your CV."
 ---
+
+import StatRow from "../../components/blog/StatRow.astro";
+import FlowDiagram from "../../components/blog/FlowDiagram.astro";
+import SplitCompare from "../../components/blog/SplitCompare.astro";
+import BarChart from "../../components/blog/BarChart.astro";
+import Roadmap from "../../components/blog/Roadmap.astro";
+import Callout from "../../components/blog/Callout.astro";
+import Figure from "../../components/blog/Figure.astro";
 
 Data analyst is one of the few roles that a non-engineer can enter within a year and grow in for a decade. It is also one of the most misunderstood — most people assume it means heavy coding or a maths degree. It doesn't. It means asking the right question of a dataset and explaining the answer so a business can act on it.
 
 Here's an honest, step-by-step guide to getting there in 2026, whether you're a fresh graduate or a working professional planning a switch.
 
+<StatRow
+  stats={[
+    { value: "₹3.5–6 LPA", label: "typical entry-level data analyst salary in India", note: "B.Tech and MCA backgrounds sit at the upper end" },
+    { value: "6 months", label: "realistic time from zero to a portfolio you can defend", note: "Full-time, or on weekends alongside a job" },
+    { value: "SQL", label: "the most-requested skill in Indian analyst job ads", note: "And the one you are tested on live" },
+    { value: "₹6–9 LPA", label: "reported with SQL, Python and Power BI plus real projects", note: "Including from non-tier-1 colleges", emphasis: true },
+  ]}
+  source="Salary figures are market averages compiled from sources like AmbitionBox and Glassdoor — indicative, not a guarantee. What you are offered depends on your portfolio, your interview and the employer."
+/>
+
 ## What a data analyst actually does
 
-Strip away the job-ad language and the work is four repeating steps:
+Strip away the job-ad language and the work is four repeating steps.
 
-- **Get the data** — usually by writing SQL against a company database
-- **Clean it** — fix duplicates, missing values and inconsistent formats (this is genuinely most of the job)
-- **Analyse it** — find the pattern, the drop, the outlier, the trend
-- **Communicate it** — a Power BI dashboard or a short deck that tells a manager what to do next
+<FlowDiagram
+  nodes={[
+    { label: "Get the data", detail: "Usually by writing SQL against a company database", icon: "lucide:database" },
+    { label: "Clean it", detail: "Duplicates, missing values, inconsistent formats — genuinely most of the job", icon: "lucide:filter", emphasis: true },
+    { label: "Analyse it", detail: "Find the pattern, the drop, the outlier, the trend", icon: "lucide:search" },
+    { label: "Communicate it", detail: "A dashboard or a short deck that tells a manager what to do next", icon: "lucide:presentation" },
+  ]}
+  cycle="And then it starts again with the next question"
+  footnote="Only the first three steps are technical. The fourth is where careers are made."
+/>
 
-Notice that only two of those four steps are technical. The analysts who get promoted are the ones who are good at the fourth.
+Notice that only two of those four steps are really technical. The analysts who get promoted are the ones who are good at the fourth.
 
 ## Has AI made data analysts redundant?
 
 This is the question every learner asks in 2026, so let's answer it directly: no — but it has changed which analysts get hired.
 
-AI now handles a large share of the mechanical work that used to fill a junior analyst's week: writing a first-draft SQL query, cleaning a messy column, generating a standard chart, summarising a table. What AI cannot do is decide *which* question is worth asking, judge whether an answer is plausible given how the business actually works, or walk a non-technical manager through an uncomfortable finding.
+<SplitCompare
+  left={{
+    title: "What AI now does well",
+    icon: "lucide:bot",
+    items: [
+      "Writing a first-draft SQL query",
+      "Cleaning a messy column",
+      "Generating a standard chart",
+      "Summarising a table you paste in",
+    ],
+  }}
+  right={{
+    title: "What it still can't do",
+    icon: "lucide:user-check",
+    items: [
+      "Decide which question is worth asking",
+      "Judge whether an answer is plausible given how the business actually works",
+      "Walk a non-technical manager through an uncomfortable finding",
+      "Take responsibility when the number turns out to be wrong",
+    ],
+  }}
+  footnote="The left column is most of what used to fill a junior analyst's week. That is why the role changed — and why it did not disappear."
+/>
 
 So the roles under pressure are the pure report-generation jobs — someone who only refreshes the same dashboard every Monday. The roles growing are analysts who use AI to move faster and then apply judgement on top. Industry commentary through 2026 consistently lands on the same point, and the World Economic Forum still lists data and AI analyst roles among the fastest-growing globally through 2030.
 
-**What this means for you practically:** learn the fundamentals properly *and* learn to work with AI tools. If you skip the fundamentals, you can't tell when the AI is confidently wrong — and that's the entire value you're being hired for.
+<Callout tone="note" title="What this means for you practically" icon="lucide:lightbulb">
+  Learn the fundamentals properly <strong>and</strong> learn to work with AI tools. If you skip the fundamentals, you can't tell when the AI is confidently wrong — and that judgement is the entire value you're being hired for.
+</Callout>
 
 ## The skills employers actually test for
 
-In interviews for entry-level analytics roles in India, the same four things come up again and again:
+In interviews for entry-level analytics roles in India, the same four things come up again and again.
+
+<Figure
+  src="/images/blog/data-analyst-at-work.jpg"
+  alt="An analyst working at two monitors, one showing code and one showing a wall of data rows"
+  caption="Most analyst work happens across two windows: the query that pulls the data, and the view that makes sense of it."
+  icon="lucide:database"
+/>
 
 ### 1. SQL — non-negotiable
 
@@ -63,13 +129,26 @@ Power BI dominates Indian enterprises; Tableau shows up more at global product c
 
 Python with Pandas isn't required for every analyst role, but it's what lets you automate repetitive work and handle datasets Excel chokes on. It's also the bridge to data science later.
 
-Underneath all four sits the skill nobody puts on a syllabus: **business sense**. Knowing that a 40% spike in signups on one day is probably a tracking bug, not a marketing win, is what makes an analyst trusted.
+<Callout tone="highlight" title="The skill nobody puts on a syllabus" icon="lucide:brain">
+  Underneath all four sits <strong>business sense</strong>. Knowing that a 40% spike in signups on one day is probably a tracking bug, not a marketing win, is what makes an analyst trusted — and it is the one thing no tool and no certificate can hand you.
+</Callout>
 
 ## Realistic salaries in India
 
-Being straight about money: entry-level data analyst salaries in India in 2026 generally sit around **₹3.5–6 LPA**, with B.Tech/MCA backgrounds at the upper end of that band. Candidates who combine SQL, Python and Power BI *with a portfolio of real projects* consistently report offers in the **₹6–9 LPA** range, even from non-tier-1 colleges. Bengaluru, Hyderabad and Delhi NCR pay meaningfully above the national average; smaller cities pay less but cost far less to live in, and remote roles have narrowed the gap.
+Being straight about money: entry-level data analyst salaries in India in 2026 generally sit around **₹3.5–6 LPA**, with B.Tech/MCA backgrounds at the upper end of that band. Candidates who combine SQL, Python and Power BI *with a portfolio of real projects* consistently report offers in the **₹6–9 LPA** range, even from non-tier-1 colleges.
 
-Experienced analysts moving into senior or lead positions cross ₹10–20 LPA. (These are market averages compiled from sources like AmbitionBox and Glassdoor — indicative, not a guarantee. Your offer depends on your portfolio, your interview and the employer.)
+<BarChart
+  title="Data analyst salary bands in India"
+  subtitle="Bar length shows the midpoint of each band; the label shows the full reported range."
+  items={[
+    { label: "Entry level", value: 4.75, display: "₹3.5–6 LPA", note: "First role, no portfolio to speak of" },
+    { label: "With SQL, Python, Power BI and real projects", value: 7.5, display: "₹6–9 LPA", note: "Reported even from non-tier-1 colleges" },
+    { label: "Senior or lead analyst", value: 15, display: "₹10–20 LPA", note: "Several years in, owning the question not just the query", emphasis: true },
+  ]}
+  source="Market averages compiled from sources like AmbitionBox and Glassdoor — indicative, not a guarantee."
+/>
+
+Bengaluru, Hyderabad and Delhi NCR pay meaningfully above the national average; smaller cities pay less but cost far less to live in, and remote roles have narrowed the gap.
 
 The pattern worth noticing: the salary jump doesn't come from the certificate. It comes from the portfolio.
 
@@ -77,24 +156,58 @@ The pattern worth noticing: the salary jump doesn't come from the certificate. I
 
 This is the sequence we'd recommend to anyone starting from zero. It's deliberately ordered so that you can show something useful after every stage.
 
-1. **Month 1 — Data foundations & Excel.** How data is structured, how to clean it, pivot tables, and your first small analysis end to end.
-2. **Month 2 — SQL.** Queries, joins, aggregations, data modelling. Practise on real datasets until writing a query feels automatic.
-3. **Month 3 — Power BI.** Connect data, model relationships, DAX basics, and build a dashboard someone else can actually read.
-4. **Month 4 — Python for analysis.** Pandas for wrangling and cleaning; automating the boring parts of months 1–3.
-5. **Month 5 — Statistics & business metrics.** Descriptive statistics, KPIs, funnels, cohorts — the vocabulary of business decisions.
-6. **Month 6 — AI-assisted analytics & portfolio.** Using AI to accelerate cleaning, querying and insight generation, plus packaging 3–4 projects into a portfolio you can defend in an interview.
+<Roadmap
+  steps={[
+    { meta: "Month 1", title: "Data foundations & Excel", body: "How data is structured, how to clean it, pivot tables, and your first small analysis end to end." },
+    { meta: "Month 2", title: "SQL", body: "Queries, joins, aggregations, data modelling. Practise on real datasets until writing a query feels automatic." },
+    { meta: "Month 3", title: "Power BI", body: "Connect data, model relationships, DAX basics, and build a dashboard someone else can actually read." },
+    { meta: "Month 4", title: "Python for analysis", body: "Pandas for wrangling and cleaning; automating the boring parts of months 1–3." },
+    { meta: "Month 5", title: "Statistics & business metrics", body: "Descriptive statistics, KPIs, funnels, cohorts — the vocabulary of business decisions." },
+    { meta: "Month 6", title: "AI-assisted analytics & portfolio", body: "Using AI to accelerate cleaning, querying and insight generation, plus packaging 3–4 projects into a portfolio you can defend in an interview." },
+  ]}
+/>
 
-If you're a **fresh graduate**, do this in a structured, full-time weekday rhythm and treat the portfolio as your substitute for work experience — it's the thing that gets you shortlisted.
+The same six months look different depending on where you're starting from.
 
-If you're a **working professional**, you have an advantage most freshers don't: domain knowledge. An accounts executive who learns SQL and Power BI becomes a finance analyst faster than a generic fresher ever will. Study on weekends or evenings, and build your portfolio projects around problems from your own industry — that's the shortest path to a switch or a raise without pausing your income. (If you're weighing which route fits you, our guide on [choosing between a fresher and professional track](/blog/fresher-vs-working-professional-track/) breaks it down.)
+<SplitCompare
+  left={{
+    title: "If you're a fresh graduate",
+    icon: "lucide:graduation-cap",
+    items: [
+      "Structured, full-time weekday rhythm",
+      "Treat the portfolio as your substitute for work experience",
+      "Projects are what get you shortlisted, not the certificate",
+      "Practise explaining a finding out loud before you ever sit an interview",
+    ],
+  }}
+  right={{
+    title: "If you're already working",
+    icon: "lucide:briefcase",
+    items: [
+      "You have domain knowledge most freshers don't — use it",
+      "An accounts executive who learns SQL and Power BI becomes a finance analyst faster than a generic fresher ever will",
+      "Weekend or evening study, so your income never pauses",
+      "Build portfolio projects around problems from your own industry",
+    ],
+  }}
+  footnote="If you're weighing which route fits you, our guide on choosing between a fresher and professional track breaks it down in more detail."
+/>
+
+That comparison is covered at length in [choosing between a fresher and professional track](/blog/fresher-vs-working-professional-track/).
 
 ## Common mistakes that cost people the job
+
+Five ways people lose an analyst offer they could have had:
 
 - **Collecting certificates instead of projects.** Nobody has ever been hired for a certificate alone. Interviewers ask you to explain a project.
 - **Learning tools without context.** Knowing DAX syntax is not the same as knowing what to measure.
 - **Skipping SQL for something shinier.** It's the most-tested skill; there's no route around it.
 - **Building dashboards nobody can read.** Twelve charts on one screen is not analysis — it's decoration.
 - **Not practising the explanation.** Rehearse walking through a finding out loud, in plain language, in two minutes.
+
+<Callout tone="dark" title="The one that costs most people the offer" icon="lucide:alert-triangle">
+  Every item above is a version of the same mistake: treating the course as the achievement. The certificate is evidence that you attended. The portfolio is evidence that you can do the work — and it is the only one an interviewer asks you to open.
+</Callout>
 
 ## Where to start
 
