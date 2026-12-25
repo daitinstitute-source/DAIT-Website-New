@@ -42,7 +42,7 @@ export const consultingStats: ConsultingStat[] = [
   },
   {
     value: "4 regions",
-    label: "USA, Asia, Middle East and DACH",
+    label: "India, USA, Middle East and Europe",
   },
 ];
 
@@ -307,7 +307,7 @@ export const founderConsulting = {
   experience: "10+ years",
   bio: [
     "Amol G. Dhakne is a B2B marketing and growth professional with experience across IT services, SaaS, cloud, AI, data analytics, digital transformation and B2C services. His work has centred on building marketing functions from scratch, developing go-to-market strategies, designing account-based marketing programmes, strengthening sales enablement and leading cross-functional marketing teams.",
-    "He has worked across the USA, Asia, the Middle East and DACH markets, supporting business growth through targeted outreach, executive engagement, partner marketing, content-led demand generation and enterprise sales enablement.",
+    "He has worked across India, the USA, the Middle East and Europe (Switzerland, Germany and the Netherlands), supporting business growth through targeted outreach, executive engagement, partner marketing, content-led demand generation and enterprise sales enablement.",
     "He uses AI tools — Claude, ChatGPT, Gemini and Copilot — in day-to-day marketing work, from research and competitor analysis to content and campaign preparation, and runs internal AI training workshops for teams adopting them.",
     "His approach combines strategic thinking with practical team coaching, helping businesses improve their own capability rather than depend entirely on external agencies.",
   ],
@@ -330,7 +330,7 @@ export const founderConsulting = {
     {
       icon: "lucide:globe",
       value: "4 regions",
-      label: "USA · Asia · Middle East · DACH",
+      label: "India · USA · Middle East · Europe",
     },
     {
       icon: "lucide:sparkles",
@@ -340,3 +340,54 @@ export const founderConsulting = {
   ],
   photo: "/images/founder.jpg",
 };
+
+/* ----------------------------------------------------------------- reach
+ *
+ * Where the practice has worked, named at region level.
+ *
+ * This section exists because the pages cannot name clients. Client contracts
+ * do not permit it, and inventing or implying permission would be worse than
+ * saying nothing. Geography and industry are the two things a buyer can be
+ * told truthfully without naming anyone — and they answer the question the
+ * logo wall would have answered: does this firm know my market and my sector?
+ *
+ * Keep these honest. A region belongs here when work was actually delivered
+ * into it, not when a prospect once called from there.
+ */
+export interface ConsultingRegion {
+  name: string;
+  /** Countries or sub-regions, where naming them adds precision. */
+  detail?: string;
+  icon: string;
+}
+
+export const consultingRegions: ConsultingRegion[] = [
+  {
+    name: "India",
+    detail: "Maharashtra and pan-India engagements",
+    icon: "lucide:map-pin",
+  },
+  {
+    name: "United States",
+    icon: "lucide:globe",
+  },
+  {
+    name: "Middle East",
+    icon: "lucide:globe-2",
+  },
+  {
+    name: "Europe",
+    detail: "Switzerland, Germany and the Netherlands",
+    icon: "lucide:globe",
+  },
+];
+
+/**
+ * The line that explains the absence of client names.
+ *
+ * Said plainly, this reads as discretion rather than evasion — a buyer who has
+ * signed the same kind of contract recognises it immediately. Said vaguely, or
+ * not at all, the gap reads as having nothing to show.
+ */
+export const reachDisclaimer =
+  "We do not name clients. Most engagements sit under confidentiality terms that do not permit it, and we would rather tell you where and in what sectors we have worked than imply a permission we do not have.";

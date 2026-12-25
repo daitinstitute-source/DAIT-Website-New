@@ -1,0 +1,86 @@
+---
+/**
+ * PracticeReach — where the practice has worked, and in what sectors.
+ *
+ * This is the section that stands in for a logo wall and a case-study grid,
+ * neither of which this practice can run: client contracts do not permit
+ * naming, and an implied permission would be worse than silence.
+ *
+ * Geography and sector are the two things that can be said truthfully without
+ * naming anyone, and between them they answer what the logo wall was really
+ * being asked: does this firm know my market, and has it seen my sector's
+ * problems before?
+ *
+ * The disclaimer is shown, not hidden. An unexplained absence of client names
+ * reads as having nothing to show; the same absence, explained in one line,
+ * reads as discretion — and a buyer who has signed those terms themselves
+ * recognises it on sight.
+ *
+ * Industries are rendered as names only here. Their `challenge` copy in
+ * src/data/consulting.ts describes GROWTH problems — pipeline, buying
+ * committees, dealer demand — which would read as a marketing CV stapled to
+ * the wrong service on a cloud or GenAI page. The hub keeps the challenges;
+ * this section keeps the list.
+ */
+import { Icon } from "astro-icon/components";
+import SectionLabel from "../ui/SectionLabel.astro";
+import { consultingRegions, consultingIndustries, reachDisclaimer } from "../../data/consulting";
+
+interface Props {
+  /** Names the service in the lead line, so the section is not generic. */
+  service?: string;
+}
+
+const { service } = Astro.props as Props;
+---
+
+<div class="max-w-3xl" data-reveal>
+  <SectionLabel>Where we have worked</SectionLabel>
+  <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
+    Four regions, <span class="text-orange-500">and the sectors behind them</span>
+  </h2>
+  <p class="mt-4 text-ink-600 measure">
+    {
+      service
+        ? `The ${service.toLowerCase()} questions we are called in on are rarely new to us — they arrive from the same markets and the same kinds of business.`
+        : "The questions we are called in on are rarely new to us — they arrive from the same markets and the same kinds of business."
+    }
+  </p>
+</div>
+
+<div class="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  {
+    consultingRegions.map((r, i) => (
+      <div
+        class="rounded-2xl border border-border bg-white p-6 shadow-sm"
+        data-reveal
+        data-reveal-delay={(i * 0.06).toString()}
+      >
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-50 text-accent-600">
+          <Icon name={r.icon} size={19} />
+        </span>
+        <p class="mt-4 text-base font-bold text-ink-900">{r.name}</p>
+        {r.detail && <p class="mt-1 text-sm leading-relaxed text-ink-500">{r.detail}</p>}
+      </div>
+    ))
+  }
+</div>
+
+<div class="mt-10" data-reveal>
+  <p class="text-xs font-bold uppercase tracking-wider text-ink-500">Sectors we have worked in</p>
+  <ul class="mt-4 flex flex-wrap gap-2.5">
+    {
+      consultingIndustries.map((ind) => (
+        <li class="inline-flex items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm font-semibold text-ink-600">
+          <Icon name={ind.icon} size={15} class="text-accent-500" />
+          {ind.name}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<p class="mt-8 max-w-[680px] rounded-2xl border border-border bg-surface-75 p-5 text-sm leading-relaxed text-ink-500" data-reveal>
+  <Icon name="lucide:lock" size={15} class="mr-1.5 inline-block align-[-2px] text-ink-400" />
+  {reachDisclaimer}
+</p>

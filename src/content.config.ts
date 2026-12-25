@@ -301,6 +301,32 @@ const consulting = defineCollection({
     faqHeading: z.object({ lead: z.string(), accent: z.string() }).optional(),
 
     // ---- detail page
+    /**
+     * The productised first engagement: a fixed-scope, fixed-duration piece of
+     * work a buyer can say yes to without committing to a programme.
+     *
+     * This exists because "book a consultation" asks a senior buyer to agree to
+     * something undefined. A named two-week review with a listed deliverable is
+     * easier to approve, not harder, because they can see exactly what they get
+     * and where it ends. Boutique and fractional firms converge on this shape:
+     * a short paid diagnostic first, implementation scoped afterwards from what
+     * the diagnostic found.
+     *
+     * `price` is optional on purpose. With no price the section asks for a
+     * scope and quote instead, so a service can ship before pricing is settled.
+     */
+    diagnostic: z
+      .object({
+        name: z.string(),
+        duration: z.string(),
+        price: z.string().optional(),
+        summary: z.string(),
+        /** The artefacts handed over at the end. */
+        youGet: z.array(z.string()),
+        /** Honest demand on the client's calendar — buyers ask this first. */
+        yourTime: z.string(),
+      })
+      .optional(),
     /** The situation a buyer is in when they look for this. */
     heroIntro: z.string(),
     /** Problems DAIT gets called in for — the page's qualifying section. */

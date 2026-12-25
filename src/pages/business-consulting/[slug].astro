@@ -26,6 +26,8 @@ import Button from "../../components/ui/Button.astro";
 import ConsultingForm from "../../components/forms/ConsultingForm.tsx";
 import IndependenceNote from "../../components/consulting/IndependenceNote.astro";
 import PracticeCredibility from "../../components/consulting/PracticeCredibility.astro";
+import DiagnosticOffer from "../../components/consulting/DiagnosticOffer.astro";
+import PracticeReach from "../../components/consulting/PracticeReach.astro";
 import ToolsMarquee from "../../components/sections/ToolsMarquee.astro";
 import { siteConfig } from "../../config/site";
 import { canonicalUrl } from "../../lib/seo";
@@ -166,10 +168,23 @@ if (d.faqs.length > 0) {
       {/* The boundary sits in the hero, not buried at the bottom. A buyer who
           needs an implementation partner should find that out in the first
           ten seconds, not after booking a call. */}
+      <div class="space-y-5" data-reveal data-reveal-delay="0.1">
+        {/* A real photograph, not an illustration and not a stock shot of a
+            "consulting team" — the one image class that costs a consulting
+            page credibility, because every buyer has seen the same faces
+            elsewhere. An environmental shot sets the context of the work
+            without claiming to be us. */}
+        <img
+          src="/images/consulting/engagement-board.jpg"
+          alt="A planning board covered in sticky notes, split into backlog, this week and in progress"
+          width="900"
+          height="675"
+          loading="eager"
+          decoding="async"
+          class="w-full rounded-3xl border border-white/10 object-cover shadow-lg"
+        />
       <aside
         class="rounded-3xl border border-white/15 bg-white/[0.06] p-6"
-        data-reveal
-        data-reveal-delay="0.1"
       >
         <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-400">
           <Icon name="lucide:info" size={14} />
@@ -177,6 +192,7 @@ if (d.faqs.length > 0) {
         </p>
         <p class="mt-3 text-sm leading-relaxed text-white/75">{d.boundary}</p>
       </aside>
+      </div>
     </div>
   </Section>
 
@@ -226,6 +242,26 @@ if (d.faqs.length > 0) {
             </article>
           ))}
         </div>
+      </Section>
+    )
+  }
+
+  {/* ── The first engagement (WHITE) ──────────────────────────
+      Deliberately placed straight after the symptoms. The buyer has just
+      recognised their own situation; this is the moment a defined next step
+      is worth most, and the moment a vague "book a consultation" wastes. */}
+  {
+    d.diagnostic && (
+      <Section tone="white" id="first-engagement">
+        <DiagnosticOffer
+          name={d.diagnostic.name}
+          duration={d.diagnostic.duration}
+          price={d.diagnostic.price}
+          summary={d.diagnostic.summary}
+          youGet={d.diagnostic.youGet}
+          yourTime={d.diagnostic.yourTime}
+          ctaLabel={d.ctaLabel}
+        />
       </Section>
     )
   }
@@ -310,6 +346,15 @@ if (d.faqs.length > 0) {
       Big 4 or SI page structurally cannot make. */}
   <Section tone="dark">
     <IndependenceNote service={d.title} boundary={d.boundary} />
+  </Section>
+
+  {/* ── Where we have worked (LIGHT) ─────────────────────────
+      Stands in for the logo wall and the case-study grid, neither of which
+      this practice can run while client contracts forbid naming. Region and
+      sector are what can be said truthfully without naming anyone, and they
+      answer what a buyer actually wanted from the logos. */}
+  <Section tone=surface>
+    <PracticeReach service={d.title.replace(" Consulting", "")} />
   </Section>
 
   <!-- ── Who stands behind the advice (WHITE) ──────────────── -->

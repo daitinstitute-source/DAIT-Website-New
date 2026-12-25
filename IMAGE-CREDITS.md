@@ -59,6 +59,18 @@ All cropped to 1200x675 (the house standard the blog detail page renders at
 | `public/images/blog/will-ai-replace-developers.jpg` | [Man Writing a Code on a Computer and Laptop](https://www.pexels.com/photo/man-writing-a-code-on-a-computer-and-laptop-9553905/) | Mikhail Fesenko |
 | `public/images/blog/data-analyst-at-work.jpg` | [Woman Coding on Computer](https://www.pexels.com/photo/woman-coding-on-computer-3861958/) | ThisIsEngineering |
 
+## Consulting pages
+
+| File | Pexels photo | Photographer |
+|---|---|---|
+| `public/images/consulting/engagement-board.jpg` | [Close Up Photo of Sticky Notes on Whiteboard](https://www.pexels.com/photo/close-up-photo-of-sticky-notes-on-whiteboard-5990265/) | cottonbro studio |
+
+Deliberately an environmental shot — a real planning board, no faces. Stock
+photographs of a "consulting team" are the one image class that costs a
+consulting page credibility, because every buyer has seen the same faces on
+fifty other sites. See the alt-text rule above: never imply the people in a
+stock photo are ours.
+
 ## Not recorded here
 
 `public/images/blog/which-it-course-after-graduation.jpg` predates this file and
