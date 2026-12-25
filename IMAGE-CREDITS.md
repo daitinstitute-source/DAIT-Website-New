@@ -64,12 +64,26 @@ All cropped to 1200x675 (the house standard the blog detail page renders at
 | File | Pexels photo | Photographer |
 |---|---|---|
 | `public/images/consulting/engagement-board.jpg` | [Close Up Photo of Sticky Notes on Whiteboard](https://www.pexels.com/photo/close-up-photo-of-sticky-notes-on-whiteboard-5990265/) | cottonbro studio |
+| `public/images/consulting/working-session.jpg` | [Discussion in Conference Room](https://www.pexels.com/photo/discussion-in-conference-room-7964412/) | Felicity Tai |
+| `public/images/consulting/review-meeting.jpg` | [Three Business People Looking at Laptop on the Table](https://www.pexels.com/photo/three-business-people-looking-at-laptop-on-the-table-8133855/) | Alena Darmel |
 
-Deliberately an environmental shot — a real planning board, no faces. Stock
-photographs of a "consulting team" are the one image class that costs a
+The hero image is deliberately an environmental shot — a real planning board,
+no faces.
+
+The two photographs with people in them were added later, on the owner's
+instruction, to break up long stretches of text on the service pages. They are
+used under two standing constraints, both of which the alt text has to carry:
+
+1. Never imply the people are DAIT's staff, consultants or clients. The alt
+   text describes what is in the frame ("three colleagues at a conference
+   table"), never who they are. This is a Pexels licence condition as well as
+   an honesty one — the licence forbids implying endorsement by people shown
+   in the imagery.
+2. Never caption one as a DAIT engagement, office or workshop.
+
+The general risk still stands: a generic "consulting team" photo costs a
 consulting page credibility, because every buyer has seen the same faces on
-fifty other sites. See the alt-text rule above: never imply the people in a
-stock photo are ours.
+fifty other sites. Keep them supporting the copy, not standing in for proof.
 
 ## Not recorded here
 

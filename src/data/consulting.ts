@@ -128,6 +128,13 @@ export interface ConsultingIndustry {
   name: string;
   /** The business problem DAIT can help with — not a claim of technical expertise. */
   challenge: string;
+  /**
+   * One neutral line about what makes work in this sector distinctive.
+   * Deliberately NOT service-specific: `challenge` is written from a growth /
+   * pipeline angle and reads wrong on a cloud or GenAI page, so the card
+   * slider uses this instead.
+   */
+  context: string;
   icon: string;
 }
 
@@ -139,48 +146,56 @@ export interface ConsultingIndustry {
 export const consultingIndustries: ConsultingIndustry[] = [
   {
     name: "Cement & building materials",
+    context: "Plant, depot and dealer data that rarely meets in one place.",
     challenge:
       "Long sales cycles and dealer-led demand, with little visibility of which accounts are worth pursuing.",
     icon: "lucide:building-2",
   },
   {
     name: "Wires, cables & electrical products",
+    context: "Technical products sold through distributors to specifying engineers.",
     challenge:
       "Competing largely on price because the technical value is never made clear to the buying committee.",
     icon: "lucide:cable",
   },
   {
     name: "Industrial manufacturing & engineering",
+    context: "Long order cycles, ERP-heavy operations, a thin digital layer on top.",
     challenge:
       "Strong products, weak pipeline — outreach that never reaches the people who sign.",
     icon: "lucide:factory",
   },
   {
     name: "IT services & enterprise software",
+    context: "Delivery and demand under the same margin pressure at the same time.",
     challenge:
       "Crowded market, undifferentiated positioning, and marketing that generates volume rather than qualified conversations.",
     icon: "lucide:server",
   },
   {
     name: "SaaS & cloud solutions",
+    context: "Usage, billing and pipeline numbers that have to agree with each other.",
     challenge:
       "Sales and marketing pulling in different directions, with no shared definition of a qualified opportunity.",
     icon: "lucide:cloud",
   },
   {
     name: "AI, data analytics & digital transformation",
+    context: "Real capability that buyers still struggle to evaluate or compare.",
     challenge:
       "Genuinely strong capability that buyers struggle to evaluate, compare or justify internally.",
     icon: "lucide:brain-circuit",
   },
   {
     name: "Healthcare technology & fertility services",
+    context: "Sensitive data, regulated handling, decisions led by trust.",
     challenge:
       "Sensitive, trust-led buying decisions that generic marketing handles badly.",
     icon: "lucide:heart-pulse",
   },
   {
     name: "B2C & consumer services",
+    context: "High volume, thin margins, and spend that must tie back to revenue.",
     challenge:
       "Spend that cannot be tied back to enquiries, bookings or revenue.",
     icon: "lucide:store",

@@ -1,0 +1,99 @@
+---
+/**
+ * IndustryMarquee — the sectors the practice has worked in, as an
+ * auto-scrolling row of cards.
+ *
+ * Why cards and not the chip row it replaces: a chip is a claim with nothing
+ * behind it. A card carries one neutral line about what work in that sector
+ * actually involves, which is the thing a buyer is really testing when they
+ * scan a sector list — does this firm know my world, or did someone type eight
+ * industry names into a page?
+ *
+ * The line comes from `context`, never `challenge`. `challenge` is written
+ * from a pipeline / demand angle and reads like a marketing CV stapled to the
+ * wrong page when it appears under a cloud or GenAI service.
+ *
+ * Motion follows the house marquee (src/components/sections/ToolsMarquee.astro):
+ * the track is rendered twice and translated -50% for a seamless loop, the
+ * duplicate pass is aria-hidden so screen readers hear each sector once, it
+ * pauses on hover and on focus-within so a keyboard user can read a card, and
+ * it stops entirely under prefers-reduced-motion — where it falls back to a
+ * plain wrapped grid rather than a strip that can no longer be scrolled.
+ */
+import { Icon } from "astro-icon/components";
+import type { ConsultingIndustry } from "../../data/consulting";
+
+interface Props {
+  industries: ConsultingIndustry[];
+  /** Seconds for one full pass. Slower than the logo strip — these are read. */
+  seconds?: number;
+}
+
+const { industries, seconds = 60 } = Astro.props as Props;
+const loop = [...industries, ...industries];
+---
+
+<div class="imq-wrap" style={`--imq-duration:${seconds}s`}>
+  <div class="imq-mask overflow-hidden">
+    <ul class="imq-track flex w-max items-stretch gap-5 py-1">
+      {
+        loop.map((ind, i) => (
+          <li
+            class="w-[278px] shrink-0 rounded-2xl border border-border bg-white p-6 shadow-sm"
+            aria-hidden={i >= industries.length ? "true" : undefined}
+          >
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-50 text-accent-600">
+              <Icon name={ind.icon} size={19} />
+            </span>
+            <p class="mt-4 text-[15px] font-bold leading-snug text-ink-900">{ind.name}</p>
+            <p class="mt-2 text-sm leading-relaxed text-ink-500">{ind.context}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+
+<style>
+  .imq-track {
+    animation: imq-scroll var(--imq-duration, 60s) linear infinite;
+  }
+  @keyframes imq-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      /* The gap after the final card of the first pass is part of the track,
+         so -50% lands exactly on the duplicate's first card. */
+      transform: translateX(calc(-50% - 0.625rem));
+    }
+  }
+  .imq-wrap:hover .imq-track,
+  .imq-wrap:focus-within .imq-track {
+    animation-play-state: paused;
+  }
+  .imq-mask {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .imq-track {
+      animation: none;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .imq-mask {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    /* The duplicate pass would double every card once it stops moving. */
+    .imq-track > li[aria-hidden="true"] {
+      display: none;
+    }
+    .imq-track > li {
+      width: 100%;
+      max-width: 278px;
+      flex: 1 1 240px;
+    }
+  }
+</style>
