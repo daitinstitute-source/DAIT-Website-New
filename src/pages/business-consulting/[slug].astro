@@ -30,7 +30,9 @@ import DiagnosticOffer from "../../components/consulting/DiagnosticOffer.astro";
 import PracticeReach from "../../components/consulting/PracticeReach.astro";
 import ConsultingApproach from "../../components/consulting/ConsultingApproach.astro";
 import ConsultingBench from "../../components/consulting/ConsultingBench.astro";
-import ToolsMarquee from "../../components/sections/ToolsMarquee.astro";
+import PlatformWall from "../../components/consulting/PlatformWall.astro";
+import IndustryChallenges from "../../components/consulting/IndustryChallenges.astro";
+import StrategyOutcome from "../../components/consulting/StrategyOutcome.astro";
 import { siteConfig } from "../../config/site";
 import { canonicalUrl } from "../../lib/seo";
 import { localAreaServed } from "../../data/seo-defaults";
@@ -216,30 +218,20 @@ if (d.faqs.length > 0) {
     </div>
   </Section>
 
-  {/* ── Platforms we advise on (WHITE) ───────────────────────
-      Reuses the program pages' ToolsMarquee. The label says "advise on",
-      never "build with": DAIT assesses and selects these, it does not
-      implement them, and the whole practice rests on that distinction. */}
+  {/* ── Platforms and vendors (WHITE) ───────────────────────
+      Logos, not a name ticker: an enterprise buyer scanning this is checking
+      whether we have met their stack. Framed as platforms we assess rather
+      than partnerships — see PlatformWall's header note, and the
+      independence section further down that this has to stay consistent
+      with. */}
   {
     d.technologies.length > 0 && (
       <Section tone="white">
-        <div class="max-w-3xl" data-reveal>
-          <SectionLabel>Platforms &amp; tools</SectionLabel>
-          <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
-            What we <span class="text-orange-500">assess and advise on</span>
-          </h2>
-          <p class="mt-4 text-ink-600 measure">
-            The platforms a {d.title.replace(" Consulting", "").toLowerCase()} decision usually
-            comes down to. We evaluate, scope and compare these — your team or the partner you
-            appoint implements them.
-          </p>
-        </div>
-        <div class="mt-8">
-          <ToolsMarquee tools={d.technologies} label="" />
-        </div>
+        <PlatformWall platforms={d.technologies} service={d.title} />
       </Section>
     )
   }
+
   <!-- ── When businesses call us (LIGHT) ───────────────────── -->
   {
     d.problems.length > 0 && (
@@ -269,6 +261,15 @@ if (d.faqs.length > 0) {
       </Section>
     )
   }
+
+  {/* ── On the ground, by sector (DARK) ──────────────────────
+      Deliberately before the priced first step, not after it. The buyer has
+      just recognised their own situation in the cards above; this is where
+      they check we have seen their version of it, and that check happens
+      before they look at what a first engagement costs. */}
+  <Section tone="dark">
+    <IndustryChallenges service={d.title.replace(" Consulting", "")} />
+  </Section>
 
   {/* ── The first engagement (WHITE) ──────────────────────────
       Deliberately placed straight after the symptoms. The buyer has just
@@ -313,51 +314,14 @@ if (d.faqs.length > 0) {
     <ConsultingBench service={d.title.replace(" Consulting", "")} />
   </Section>
 
-  <!-- ── Deliverables + who it is for (LIGHT) ──────────────── -->
-  {
-    (d.deliverables.length > 0 || d.forWho.length > 0) && (
-      <Section tone="surface">
-        <div class="grid gap-8 lg:grid-cols-2">
-          {d.deliverables.length > 0 && (
-            <div class="rounded-3xl border border-border bg-white p-8 shadow-sm" data-reveal>
-              <h2 class="text-2xl font-black text-ink-900">What you are left with</h2>
-              <ul class="mt-5 space-y-3">
-                {d.deliverables.map((item) => (
-                  <li class="flex gap-3 text-sm leading-relaxed text-ink-600">
-                    <Icon name="lucide:check" size={16} class="mt-0.5 shrink-0 text-accent-500" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {d.forWho.length > 0 && (
-            <div
-              class="rounded-3xl border border-border bg-white p-8 shadow-sm"
-              data-reveal
-              data-reveal-delay="0.08"
-            >
-              <h2 class="text-2xl font-black text-ink-900">Who this is for</h2>
-              <ul class="mt-5 space-y-3">
-                {d.forWho.map((item) => (
-                  <li class="flex gap-3 text-sm leading-relaxed text-ink-600">
-                    <Icon
-                      name="lucide:user-round-check"
-                      size={16}
-                      class="mt-0.5 shrink-0 text-orange-500"
-                    />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      </Section>
-    )
-  }
-
+  {/* ── The strategy and the solution (LIGHT) ───────────────
+      Was a flat "What you are left with" bullet list, which was true and
+      unreadable as a proposition — a buyer could not tell whether they were
+      buying a deck, an architecture or a plan. Now three shared groups with
+      this engagement's actual hand-over underneath. */}
+  <Section tone="surface">
+    <StrategyOutcome service={d.title} deliverables={d.deliverables} forWho={d.forWho} />
+  </Section>
 
   {/* ── Why independent (DARK) ───────────────────────────────
       The differentiator gets its own section, because it is the one claim a

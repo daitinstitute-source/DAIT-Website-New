@@ -1,0 +1,132 @@
+---
+/**
+ * PlatformWall — the vendor platforms a service is assessed against, as an
+ * auto-scrolling row of logo cards.
+ *
+ * Replaces ToolsMarquee on the consulting pages. The programme pages' marquee
+ * is a thin strip of names, which is right for "tools you'll master" and
+ * wrong here: an enterprise buyer scanning a consulting page is checking
+ * whether we have met their stack, and a 26px icon in a ticker does not read
+ * as that.
+ *
+ * ON THE WORD "PARTNER", which this component deliberately does not use.
+ *
+ * The same page carries an independence section stating that we hold "no
+ * referral fees, no reseller margin, no partner tier to protect". A wall of
+ * vendor logos captioned as partnerships would contradict the strongest trust
+ * claim on the page, and would also be a claim we cannot support. So the
+ * logos are here — they do the recognition work a buyer wants — but framed as
+ * platforms we assess and design around, and `platformNote` turns the absence
+ * of a partner tier into part of the independence argument rather than a gap
+ * in it. If a genuine partner or certification status is ever held with a
+ * named vendor, badge that vendor specifically; do not relabel the section.
+ *
+ * Unknown names fall back to a text chip, so adding a platform to a service's
+ * frontmatter can never break the build on a missing icon.
+ */
+import { Icon } from "astro-icon/components";
+import SectionLabel from "../ui/SectionLabel.astro";
+import { platformIcons, platformNote } from "../../data/consulting";
+
+interface Props {
+  platforms: string[];
+  service: string;
+  /** Seconds for one full pass. */
+  seconds?: number;
+}
+
+const { platforms, service, seconds = 48 } = Astro.props as Props;
+const shortService = service.replace(" Consulting", "");
+
+const items = platforms.map((name) => ({ name, slug: platformIcons[name] ?? "" }));
+// Two passes for a seamless loop. A very short list would scroll past and
+// leave a visible gap, so pad it out to at least eight before duplicating.
+const base = items.length >= 8 ? items : [...items, ...items, ...items].slice(0, Math.max(8, items.length));
+const loop = [...base, ...base];
+---
+
+<div class="max-w-3xl" data-reveal>
+  <SectionLabel>Platforms &amp; vendors</SectionLabel>
+  <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
+    The stacks we <span class="text-orange-500">assess, compare and design around</span>
+  </h2>
+  <p class="mt-4 text-ink-600 measure">
+    The platforms a {shortService.toLowerCase()} decision usually comes down to. We evaluate,
+    scope and compare these on your side of the table — your team, or the implementation partner
+    you appoint, builds on them.
+  </p>
+</div>
+
+<div class="pw-wrap mt-9" style={`--pw-duration:${seconds}s`}>
+  <div class="pw-mask overflow-hidden">
+    <ul class="pw-track flex w-max items-stretch gap-4 py-1">
+      {
+        loop.map((item, i) => (
+          <li
+            class="flex w-[172px] shrink-0 flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-white px-4 py-7 shadow-sm"
+            aria-hidden={i >= base.length ? "true" : undefined}
+          >
+            {item.slug ? (
+              <Icon name={`simple-icons:${item.slug}`} size={34} class="text-ink-400" />
+            ) : (
+              <span class="flex h-[34px] w-[34px] items-center justify-center rounded-lg bg-surface-50 text-ink-400">
+                <Icon name="lucide:box" size={20} />
+              </span>
+            )}
+            <span class="text-center text-sm font-semibold leading-snug text-ink-600">
+              {item.name}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+
+<p
+  class="mt-8 max-w-[680px] rounded-2xl border border-border bg-surface-50 p-5 text-sm leading-relaxed text-ink-500"
+  data-reveal
+>
+  <Icon name="lucide:scale" size={15} class="mr-1.5 inline-block align-[-2px] text-ink-400" />
+  {platformNote}
+</p>
+
+<style>
+  .pw-track {
+    animation: pw-scroll var(--pw-duration, 48s) linear infinite;
+  }
+  @keyframes pw-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      /* The gap trailing the first pass is part of the track width, so a bare
+         -50% stops half a gap short of the duplicate's first card. */
+      transform: translateX(calc(-50% - 0.5rem));
+    }
+  }
+  .pw-wrap:hover .pw-track,
+  .pw-wrap:focus-within .pw-track {
+    animation-play-state: paused;
+  }
+  .pw-mask {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pw-track {
+      animation: none;
+      flex-wrap: wrap;
+      width: 100%;
+      justify-content: center;
+    }
+    .pw-mask {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    /* Stopped, the duplicate pass would just show every platform twice. */
+    .pw-track > li[aria-hidden="true"] {
+      display: none;
+    }
+  }
+</style>

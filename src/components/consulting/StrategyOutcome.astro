@@ -1,0 +1,125 @@
+---
+/**
+ * StrategyOutcome — the strategy, the solution and the plan a client leaves
+ * holding, then this engagement's specific hand-over.
+ *
+ * Replaces a flat "What you are left with" bullet list. The list was true but
+ * unreadable as a proposition: a senior buyer scanning it could not tell
+ * whether they were getting a slide deck, an architecture, or a project plan,
+ * which are three very different purchases.
+ *
+ * Three shared groups, because this genuinely is the same on every
+ * engagement, and because a buyer comparing two of our service pages should
+ * not find the promise changing shape between them. The per-service
+ * `deliverables` then sit underneath as the concrete version — shared
+ * structure, specific contents, and neither pretending to be the other.
+ *
+ * `forWho` rides along in the same section rather than getting its own. Who
+ * it suits is a qualifier on the offer, not a separate claim, and it reads
+ * better beside the hand-over than three screens away from it.
+ */
+import { Icon } from "astro-icon/components";
+import SectionLabel from "../ui/SectionLabel.astro";
+import { strategyPackage } from "../../data/consulting";
+
+interface Props {
+  service: string;
+  /** This engagement's actual hand-over, from frontmatter. */
+  deliverables: string[];
+  /** Who it suits, and sometimes who it does not. */
+  forWho: string[];
+}
+
+const { service, deliverables, forWho } = Astro.props as Props;
+const shortService = service.replace(" Consulting", "");
+---
+
+<div class="max-w-3xl" data-reveal>
+  <SectionLabel>What you get</SectionLabel>
+  <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
+    A strategy, a solution design, <span class="text-orange-500">and the plan to deliver it</span>
+  </h2>
+  <p class="mt-4 text-ink-600 measure">
+    Advice you cannot act on is an expensive opinion. Every engagement ends with all three of
+    these, written so your team or the partner you appoint can pick them up and work from them
+    without us in the room.
+  </p>
+</div>
+
+<div class="mt-10 grid gap-6 lg:grid-cols-3">
+  {
+    strategyPackage.map((group, i) => (
+      <div
+        class="flex flex-col rounded-3xl border border-border bg-white p-7 shadow-sm"
+        data-reveal
+        data-reveal-delay={(i * 0.08).toString()}
+      >
+        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-50 text-accent-600">
+          <Icon name={group.icon} size={21} />
+        </span>
+        <h3 class="mt-4 text-lg font-black text-ink-900">{group.title}</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-ink-500">{group.body}</p>
+        <ul class="mt-5 space-y-3 border-t border-border pt-5">
+          {group.items.map((item) => (
+            <li class="flex gap-2.5 text-sm leading-relaxed text-ink-600">
+              <Icon name="lucide:check" size={16} class="mt-0.5 shrink-0 text-orange-500" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</div>
+
+{/* The specific version. Without it the three groups above are a promise
+    about consulting in general rather than about this engagement. */}
+{
+  (deliverables.length > 0 || forWho.length > 0) && (
+    <div class="mt-8 grid gap-6 lg:grid-cols-2">
+      {deliverables.length > 0 && (
+        <div class="rounded-3xl border border-border-blue bg-accent-50/60 p-8" data-reveal>
+          <h3 class="text-xl font-black text-ink-900">
+            On a {shortService.toLowerCase()} engagement, specifically
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-ink-500">
+            The documents that change hands at the end of this one.
+          </p>
+          <ul class="mt-5 space-y-3">
+            {deliverables.map((item) => (
+              <li class="flex gap-3 text-sm leading-relaxed text-ink-600">
+                <Icon name="lucide:file-check" size={16} class="mt-0.5 shrink-0 text-accent-500" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {forWho.length > 0 && (
+        <div
+          class="rounded-3xl border border-border bg-white p-8 shadow-sm"
+          data-reveal
+          data-reveal-delay="0.08"
+        >
+          <h3 class="text-xl font-black text-ink-900">Who this is for</h3>
+          <p class="mt-2 text-sm leading-relaxed text-ink-500">
+            And, where it matters, who it is not for.
+          </p>
+          <ul class="mt-5 space-y-3">
+            {forWho.map((item) => (
+              <li class="flex gap-3 text-sm leading-relaxed text-ink-600">
+                <Icon
+                  name="lucide:user-round-check"
+                  size={16}
+                  class="mt-0.5 shrink-0 text-orange-500"
+                />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}

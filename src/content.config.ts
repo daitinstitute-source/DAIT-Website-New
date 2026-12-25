@@ -264,13 +264,19 @@ const consulting = defineCollection({
     ctaLabel: z.string().optional(),
     /**
      * Platforms and tools this service advises ON — not tools DAIT implements
-     * with. The distinction is the whole practice, so the rendered label says
-     * "advise on" and must keep saying it.
+     * with. The distinction is the whole practice, so the renderer
+     * (PlatformWall.astro) says we "assess, compare and design around" these
+     * and that your team or your partner builds on them. It must keep saying
+     * something to that effect.
      *
-     * Kept short on purpose. The best example of this section in the wild
-     * (Innowise's Tableau page) lists four product names beside a named
-     * executive quote; authority comes from placement, not from a catalogue.
-     * Only list what a buyer would actually be choosing between.
+     * It must also never call them partnerships. The page's independence
+     * section states we hold no reseller margin and no partner tier, and a
+     * logo wall captioned otherwise would contradict the strongest trust
+     * claim on the page.
+     *
+     * Only list what a buyer of THIS service would genuinely be choosing
+     * between. A catalogue is worse than a short list — SAP on a
+     * demand-generation page is a claim a prospect catches in the first call.
      */
     technologies: z.array(z.string()).default([]),
 

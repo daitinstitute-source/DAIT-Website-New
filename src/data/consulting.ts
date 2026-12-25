@@ -135,6 +135,25 @@ export interface ConsultingIndustry {
    * slider uses this instead.
    */
   context: string;
+  /**
+   * What actually goes wrong on the ground in this sector — the specific,
+   * unglamorous version, not the category.
+   *
+   * This is the field that has to earn the section. "Data silos" is something
+   * anyone can write; "plant, depot and dealer each hold a different version
+   * of last month's number" is something you only write if you have sat in
+   * the room. A buyer in that sector reads one of these and knows within a
+   * sentence whether we have been there.
+   */
+  groundChallenge: string;
+  /** How we deal with it — honest about where the work actually goes. */
+  ourApproach: string;
+  /**
+   * Which phase of consultingApproach this lands in. Ties the section to the
+   * method rather than leaving two unrelated lists on one page; must match a
+   * `name` in consultingApproach.
+   */
+  phase: string;
   icon: string;
 }
 
@@ -146,6 +165,11 @@ export interface ConsultingIndustry {
 export const consultingIndustries: ConsultingIndustry[] = [
   {
     name: "Cement & building materials",
+    groundChallenge:
+      "Plant systems, depot stock and dealer sales each hold a different version of the same number, so nobody can state what a region actually sold last month without a week of reconciliation first.",
+    ourApproach:
+      "We trace one number end to end before proposing anything. It usually turns out three teams are measuring it differently — which is a definitions problem wearing a platform problem's clothes.",
+    phase: "Evidence",
     context: "Plant, depot and dealer data that rarely meets in one place.",
     challenge:
       "Long sales cycles and dealer-led demand, with little visibility of which accounts are worth pursuing.",
@@ -153,6 +177,11 @@ export const consultingIndustries: ConsultingIndustry[] = [
   },
   {
     name: "Wires, cables & electrical products",
+    groundChallenge:
+      "Pricing, discounting and scheme payouts live in spreadsheets beside the ERP rather than inside it, so true margin by product and by distributor is only known at year end.",
+    ourApproach:
+      "We write down the commercial logic as it is actually run, exceptions included, then judge what a system should hold and what is better left a human decision.",
+    phase: "Frame",
     context: "Technical products sold through distributors to specifying engineers.",
     challenge:
       "Competing largely on price because the technical value is never made clear to the buying committee.",
@@ -160,6 +189,11 @@ export const consultingIndustries: ConsultingIndustry[] = [
   },
   {
     name: "Industrial manufacturing & engineering",
+    groundChallenge:
+      "A heavily customised ERP nobody wants to touch, ten years of workarounds built around it, and an upgrade that has been deferred three times because the risk is unknown.",
+    ourApproach:
+      "We separate what the customisation is protecting from what it has simply outlived, then cost the upgrade against carrying on — both honestly, including the cost of deferring again.",
+    phase: "Options",
     context: "Long order cycles, ERP-heavy operations, a thin digital layer on top.",
     challenge:
       "Strong products, weak pipeline — outreach that never reaches the people who sign.",
@@ -167,6 +201,11 @@ export const consultingIndustries: ConsultingIndustry[] = [
   },
   {
     name: "IT services & enterprise software",
+    groundChallenge:
+      "Delivery margin and pipeline quality are managed in different tools by different people, so a bad quarter becomes visible only once it has already happened.",
+    ourApproach:
+      "We join the commercial and delivery views before anyone buys anything new. Most of the reporting gap turns out to be process and ownership rather than tooling.",
+    phase: "Evidence",
     context: "Delivery and demand under the same margin pressure at the same time.",
     challenge:
       "Crowded market, undifferentiated positioning, and marketing that generates volume rather than qualified conversations.",
@@ -174,6 +213,11 @@ export const consultingIndustries: ConsultingIndustry[] = [
   },
   {
     name: "SaaS & cloud solutions",
+    groundChallenge:
+      "Product usage, billing and CRM disagree with each other, so churn risk is caught late and cloud spend grows faster than the revenue it supports.",
+    ourApproach:
+      "We reconcile the three sources and settle one definition of an active account first. Only then is it worth sizing the platform work, because now it can be measured.",
+    phase: "Frame",
     context: "Usage, billing and pipeline numbers that have to agree with each other.",
     challenge:
       "Sales and marketing pulling in different directions, with no shared definition of a qualified opportunity.",
@@ -181,6 +225,11 @@ export const consultingIndustries: ConsultingIndustry[] = [
   },
   {
     name: "AI, data analytics & digital transformation",
+    groundChallenge:
+      "Pilots that demo beautifully and never reach production, because the data they depend on is not owned, governed or fit to use at the volume real operations need.",
+    ourApproach:
+      "We test data readiness before model choice. Most stalled AI programmes are blocked a long way upstream of the model, and no amount of model selection fixes it.",
+    phase: "Evidence",
     context: "Real capability that buyers still struggle to evaluate or compare.",
     challenge:
       "Genuinely strong capability that buyers struggle to evaluate, compare or justify internally.",
@@ -188,6 +237,11 @@ export const consultingIndustries: ConsultingIndustry[] = [
   },
   {
     name: "Healthcare technology & fertility services",
+    groundChallenge:
+      "Patient data under genuine regulatory constraint, systems never designed to share it, and almost no tolerance for getting either wrong in public.",
+    ourApproach:
+      "We work backwards from what the regulation and the consent actually permit, and design inside that boundary rather than building first and asking forgiveness.",
+    phase: "Frame",
     context: "Sensitive data, regulated handling, decisions led by trust.",
     challenge:
       "Sensitive, trust-led buying decisions that generic marketing handles badly.",
@@ -195,6 +249,11 @@ export const consultingIndustries: ConsultingIndustry[] = [
   },
   {
     name: "B2C & consumer services",
+    groundChallenge:
+      "Spend across a dozen channels with no agreed attribution, so every team can prove its own performance and nobody can prove the total.",
+    ourApproach:
+      "We settle measurement before optimisation. Agreeing how success gets counted is the least interesting conversation in the engagement and usually the most valuable.",
+    phase: "Decision",
     context: "High volume, thin margins, and spend that must tie back to revenue.",
     challenge:
       "Spend that cannot be tied back to enquiries, bookings or revenue.",
@@ -572,3 +631,169 @@ export const consultingBench: BenchRole[] = [
  */
 export const benchNote =
   "Not everyone here appears on every engagement — a two-week review is usually one or two people, and the scope says which. The bench is what a longer piece of work can draw on, and it is composed per engagement rather than sold as a fixed team. Names, backgrounds and the engagements behind them are in the consulting profile, which we send on request.";
+
+/* ------------------------------------------------------------------ */
+/* What you leave with                                                 */
+/* ------------------------------------------------------------------ */
+
+export interface StrategyGroup {
+  title: string;
+  /** One line on what this group is for, and what it is not. */
+  body: string;
+  items: string[];
+  icon: string;
+}
+
+/**
+ * The strategy and the solution a client actually ends up holding.
+ *
+ * Shared across every service rather than written per page, because it is
+ * genuinely the same on every engagement — and because a buyer comparing two
+ * of our pages should not find the promise changing shape.
+ *
+ * The third group is the one that matters. Strategy and architecture are easy
+ * to sell and easy to write; almost every deck that fails does so because
+ * nobody specified who does what next, what has to be true before each phase,
+ * and what the thing costs to run once it is live rather than to build.
+ */
+export const strategyPackage: StrategyGroup[] = [
+  {
+    title: "The strategy",
+    body: "Written so your board can approve it, not so an architect can admire it.",
+    items: [
+      "Current state written down honestly, including what already works",
+      "A target state with the business case that justifies it",
+      "Options costed against each other — including the cost of doing nothing",
+      "A sequence: what has to happen before what, and why that order",
+    ],
+    icon: "lucide:map",
+  },
+  {
+    title: "The solution design",
+    body: "Concrete enough to build from, independent enough that any competent partner could.",
+    items: [
+      "Platform and tool choices, each with the reason it beat the alternative",
+      "A reference architecture that meets your existing estate where it is",
+      "Data, integration and identity: what moves, what stays, what retires",
+      "Governance and guardrails — access, security, cost control, model use",
+    ],
+    icon: "lucide:blocks",
+  },
+  {
+    title: "The plan to get there",
+    body: "The part most strategy work leaves out, and the part that decides whether any of it happens.",
+    items: [
+      "Phases with entry and exit criteria, not dates chosen to sound decisive",
+      "Who does what: your team, the partner you appoint, and where we stop",
+      "Risks named, each with what we would check before the next gate",
+      "What it costs to run once live — not only what it costs to build",
+    ],
+    icon: "lucide:route",
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/* Platforms                                                           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Simple Icons slugs for the platform wall. Monochrome only, per BRAND.md.
+ *
+ * Anything missing here falls back to a text chip, so a new platform name in
+ * a service's frontmatter can never break a build — which matters, because
+ * this map is edited far less often than the content is.
+ *
+ * Verified against the installed @iconify-json/simple-icons. Slugs that do
+ * NOT exist and must stay text chips: ServiceNow, Pinecone, ChromaDB,
+ * NetSuite, Microsoft Fabric, SAP BTP.
+ */
+export const platformIcons: Record<string, string> = {
+  // Enterprise suites
+  SAP: "sap",
+  Salesforce: "salesforce",
+  "Microsoft Dynamics": "dynamics365",
+  Microsoft: "microsoft",
+  Oracle: "oracle",
+  Odoo: "odoo",
+  Zoho: "zoho",
+  HubSpot: "hubspot",
+  // Data & analytics
+  "Power BI": "powerbi",
+  Tableau: "tableau",
+  Databricks: "databricks",
+  Snowflake: "snowflake",
+  Qlik: "qlik",
+  Looker: "looker",
+  "Looker Studio": "looker",
+  BigQuery: "googlebigquery",
+  Redshift: "amazonredshift",
+  dbt: "dbt",
+  Informatica: "informatica",
+  Alteryx: "alteryx",
+  "Apache Spark": "apachespark",
+  "Apache Airflow": "apacheairflow",
+  // Cloud & platform
+  AWS: "amazonwebservices",
+  Azure: "microsoftazure",
+  "Azure OpenAI": "microsoftazure",
+  "Google Cloud": "googlecloud",
+  Kubernetes: "kubernetes",
+  Docker: "docker",
+  Terraform: "terraform",
+  // AI
+  Claude: "anthropic",
+  ChatGPT: "openai",
+  OpenAI: "openai",
+  Gemini: "googlegemini",
+  Copilot: "microsoft",
+  LangChain: "langchain",
+  "Hugging Face": "huggingface",
+  NVIDIA: "nvidia",
+  // Marketing & sales
+  "Google Ads": "googleads",
+  "Meta Ads": "meta",
+  "LinkedIn Ads": "linkedin",
+  "LinkedIn Sales Navigator": "linkedin",
+  GA4: "googleanalytics",
+  Semrush: "semrush",
+  "Canva AI": "canva",
+  Zapier: "zapier",
+  n8n: "n8n",
+  // Engineering — mostly for the technology services still in draft
+  Python: "python",
+  PyTorch: "pytorch",
+  TensorFlow: "tensorflow",
+  "Scikit-Learn": "scikitlearn",
+  MLflow: "mlflow",
+  "Azure AI": "microsoftazure",
+  "Azure Synapse": "microsoftazure",
+  "AWS SageMaker": "amazonwebservices",
+  PostgreSQL: "postgresql",
+  MongoDB: "mongodb",
+  ".NET": "dotnet",
+  Java: "openjdk",
+  Jenkins: "jenkins",
+  "GitHub Actions": "githubactions",
+  Linux: "linux",
+  // SAP's product names all carry the one mark
+  "SAP S/4HANA": "sap",
+  "SAP ECC": "sap",
+  "SAP BTP": "sap",
+  "SAP SuccessFactors": "sap",
+  "SAP Ariba": "sap",
+  "SAP Fiori": "sap",
+  "Microsoft 365": "microsoft",
+  NetSuite: "oracle",
+};
+
+/**
+ * Shown under the platform wall, and it is not boilerplate.
+ *
+ * The page carries an independence section a few screens down which says, in
+ * as many words, that we hold "no referral fees, no reseller margin, no
+ * partner tier to protect". A logo wall presented as partnerships would
+ * contradict the strongest trust claim on the page — so this one is framed as
+ * what it is, and the framing is turned into part of the same argument.
+ */
+export const platformNote =
+  "These are platforms we assess, compare and design around — not partnerships. We hold no reseller margin or partner tier with any vendor on this page, which is the point: a shortlist from us is a shortlist, not a favour being returned. All names and marks belong to their owners.";
