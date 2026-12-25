@@ -174,7 +174,12 @@ const faqSchema: WithContext<FAQPage> | null = d.faqs.length
         <!-- CTA card -->
         <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-accent-600 to-accent-500 p-6 text-white shadow-lg">
           <div aria-hidden="true" class="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full" style="background: radial-gradient(circle, rgba(242,99,33,.4), transparent 65%);"></div>
-          <h2 class="relative text-lg font-bold">Ready to start your career?</h2>
+          {/* Needs an explicit colour: global.css sets every h1-h6 to ink-900,
+              which beats the card's inherited text-white and rendered this
+              headline near-black on the blue panel. text-xl (20px bold) also
+              puts it in WCAG large-text territory, where DAIT Orange on
+              accent-600 clears the 3:1 bar. */}
+          <h2 class="relative text-xl font-bold text-orange-500">Ready to start your career?</h2>
           <p class="relative mt-1 text-sm text-white/85">Book a free counselling call — no commitment.</p>
           <div class="relative mt-4 flex flex-col gap-2">
             <Button href="/contact/" size="sm" class="w-full justify-center !border-white !bg-white !text-accent-600 hover:!bg-white/90">Book free counselling</Button>
