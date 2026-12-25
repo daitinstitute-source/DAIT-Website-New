@@ -28,11 +28,14 @@ import IndependenceNote from "../../components/consulting/IndependenceNote.astro
 import PracticeCredibility from "../../components/consulting/PracticeCredibility.astro";
 import DiagnosticOffer from "../../components/consulting/DiagnosticOffer.astro";
 import PracticeReach from "../../components/consulting/PracticeReach.astro";
+import ConsultingApproach from "../../components/consulting/ConsultingApproach.astro";
+import ConsultingBench from "../../components/consulting/ConsultingBench.astro";
 import ToolsMarquee from "../../components/sections/ToolsMarquee.astro";
 import { siteConfig } from "../../config/site";
 import { canonicalUrl } from "../../lib/seo";
 import { localAreaServed } from "../../data/seo-defaults";
 import { existsSync } from "node:fs";
+import { existingImage } from "../../lib/media";
 
 /**
  * The credentials pack is a real PDF the owner supplies; until it exists the
@@ -52,6 +55,16 @@ const { service } = Astro.props;
 const { Content } = await render(service);
 const d = service.data;
 const hasBody = Boolean(service.body?.trim());
+
+/* Per-page photography. existingImage() checks the file is really in
+   public/ at build time, so a frontmatter typo degrades to no photograph
+   rather than to a broken image on a live sales page. */
+const heroImage = existingImage(d.images?.hero);
+const inlineRaw = d.images?.inline;
+const inlineImage =
+  inlineRaw && existingImage(inlineRaw.src)
+    ? { src: inlineRaw.src, alt: inlineRaw.alt, shape: inlineRaw.shape }
+    : undefined;
 
 const path = `/business-consulting/${service.id}/`;
 const url = canonicalUrl(path);
@@ -125,8 +138,29 @@ if (d.faqs.length > 0) {
   keywords={d.keywords}
   jsonLd={schemas}
 >
-  <!-- ── Hero (DARK) ───────────────────────────────────────── -->
+  {/* ── Hero (DARK) ─────────────────────────────────────────
+      The service's own photograph sits behind the whole hero, full-bleed,
+      at low opacity under a left-weighted scrim. Two reasons for the scrim
+      rather than a flat opacity: the headline sits on the left, where the
+      image must be almost gone for contrast, while the right side can carry
+      more of it — and a gradient reads as deliberate where an evenly washed
+      photo reads as a mistake. */}
   <Section tone="dark" class="pt-28 pb-20">
+    {heroImage && (
+      <Fragment slot="backdrop">
+        <img
+          src={heroImage}
+          alt=""
+          width="1800"
+          height="900"
+          loading="eager"
+          decoding="async"
+          class="h-full w-full object-cover object-center opacity-[0.28]"
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-dark-950 via-dark-950/85 to-dark-950/45" />
+        <div class="absolute inset-0 bg-gradient-to-t from-dark-950 via-transparent to-dark-950/40" />
+      </Fragment>
+    )}
     <nav aria-label="Breadcrumb" class="text-sm text-white/55" data-reveal>
       <a href="/" class="transition-colors hover:text-white">Home</a>
       <span class="mx-2">/</span>
@@ -169,20 +203,6 @@ if (d.faqs.length > 0) {
           needs an implementation partner should find that out in the first
           ten seconds, not after booking a call. */}
       <div class="space-y-5" data-reveal data-reveal-delay="0.1">
-        {/* A real photograph, not an illustration and not a stock shot of a
-            "consulting team" — the one image class that costs a consulting
-            page credibility, because every buyer has seen the same faces
-            elsewhere. An environmental shot sets the context of the work
-            without claiming to be us. */}
-        <img
-          src="/images/consulting/engagement-board.jpg"
-          alt="A planning board covered in sticky notes, split into backlog, this week and in progress"
-          width="900"
-          height="675"
-          loading="eager"
-          decoding="async"
-          class="w-full rounded-3xl border border-white/10 object-cover shadow-lg"
-        />
       <aside
         class="rounded-3xl border border-white/15 bg-white/[0.06] p-6"
       >
@@ -224,32 +244,15 @@ if (d.faqs.length > 0) {
   {
     d.problems.length > 0 && (
       <Section tone="surface">
-        {/* Heading and photograph share the row so the section opens with
-            something to look at as well as something to read. The picture is
-            licensed stock, not DAIT's own room — the alt text says what is in
-            the frame and claims nothing about who the people are. */}
-        <div class="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
-          <div data-reveal>
-            <SectionLabel>When this comes up</SectionLabel>
-            <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
-              The situations we get <span class="text-orange-500">called into</span>
-            </h2>
-            <p class="mt-4 text-ink-600 measure">
-              Almost nobody calls us because they want a consultant. They call because one of
-              these has been true for a while and the next quarter depends on it changing.
-            </p>
-          </div>
-          <img
-            src="/images/consulting/working-session.jpg"
-            alt="Three colleagues at a conference table reviewing a document on a laptop together"
-            width="1200"
-            height="800"
-            loading="lazy"
-            decoding="async"
-            class="aspect-[3/2] w-full rounded-3xl object-cover shadow-sm"
-            data-reveal
-            data-reveal-delay="0.08"
-          />
+        <div class="max-w-3xl" data-reveal>
+          <SectionLabel>When this comes up</SectionLabel>
+          <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
+            The situations we get <span class="text-orange-500">called into</span>
+          </h2>
+          <p class="mt-4 text-ink-600 measure">
+            Almost nobody calls us because they want a consultant. They call because one of these
+            has been true for a while and the next quarter depends on it changing.
+          </p>
         </div>
         <div class="mt-10 grid gap-6 md:grid-cols-2">
           {d.problems.map((p, i) => (
@@ -287,56 +290,28 @@ if (d.faqs.length > 0) {
     )
   }
 
-  <!-- ── How the engagement runs (WHITE) ───────────────────── -->
+  {/* ── The approach, and this engagement's steps (WHITE) ───
+      One section, not two. The five phases are the method every engagement
+      shares; the steps under them are this service's version of it. Split
+      across two sections they read as the same thing said twice — together,
+      the second half is the evidence for the first. */}
   {
     d.engagement.length > 0 && (
-      <Section tone="white">
-        <div class="max-w-3xl" data-reveal>
-          <SectionLabel>How it runs</SectionLabel>
-          <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
-            What the engagement <span class="text-orange-500">actually looks like</span>
-          </h2>
-        </div>
-        {/* Steps and a portrait photo side by side. The steps keep two columns
-            inside their own track, so the grid stays readable and the picture
-            carries the right-hand third rather than being dropped in as a
-            full-width band nobody reads. Below lg the photo moves to the end,
-            where it closes the section instead of pushing the steps down. */}
-        <div class="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <ol class="grid gap-6 sm:grid-cols-2">
-            {d.engagement.map((step, i) => (
-              <li
-                class="rounded-3xl border border-border bg-surface-50 p-7"
-                data-reveal
-                data-reveal-delay={(i * 0.06).toString()}
-              >
-                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-accent-500 text-sm font-black text-white">
-                  {i + 1}
-                </span>
-                <h3 class="mt-4 text-base font-black text-ink-900">{step.title}</h3>
-                <p class="mt-2 text-sm leading-relaxed text-ink-600">{step.body}</p>
-              </li>
-            ))}
-          </ol>
-          <figure class="order-last m-0" data-reveal data-reveal-delay="0.1">
-            <img
-              src="/images/consulting/review-meeting.jpg"
-              alt="Three colleagues standing and seated around a laptop in a meeting room, working through something on screen"
-              width="900"
-              height="1200"
-              loading="lazy"
-              decoding="async"
-              class="aspect-[3/4] w-full rounded-3xl object-cover shadow-sm"
-            />
-            <figcaption class="mt-3 text-xs leading-relaxed text-ink-500">
-              Most of the work happens in short working sessions with the people who own the
-              system — not in a room we sit in alone for six weeks.
-            </figcaption>
-          </figure>
-        </div>
+      <Section tone="dark">
+        <ConsultingApproach steps={d.engagement} service={d.title} image={inlineImage} />
       </Section>
     )
   }
+
+  {/* ── Who you get (WHITE) ──────────────────────────────────
+      Directly after the method. The buyer has just read how the work runs;
+      "and who actually does it?" is the very next question, and answering it
+      here is worth more than answering it below the credentials block. It
+      also sits against the dark approach section, which is what keeps this
+      half of the page off a five-section run of light tones. */}
+  <Section tone="white">
+    <ConsultingBench service={d.title.replace(" Consulting", "")} />
+  </Section>
 
   <!-- ── Deliverables + who it is for (LIGHT) ──────────────── -->
   {
@@ -396,9 +371,10 @@ if (d.faqs.length > 0) {
       this practice can run while client contracts forbid naming. Region and
       sector are what can be said truthfully without naming anyone, and they
       answer what a buyer actually wanted from the logos. */}
-  <Section tone=surface>
+  <Section tone="surface">
     <PracticeReach service={d.title.replace(" Consulting", "")} />
   </Section>
+
 
   <!-- ── Who stands behind the advice (WHITE) ──────────────── -->
   <Section tone="white">

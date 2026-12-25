@@ -1,0 +1,154 @@
+---
+/**
+ * ConsultingApproach — the method, then the service's own steps.
+ *
+ * Two halves on purpose, and the order matters:
+ *
+ *   1. The approach. Five fixed phases, identical on every service page. A
+ *      buyer comparing three advisers cannot evaluate expertise from a
+ *      website, so they evaluate process — it is the one claim they can check
+ *      against what actually happens later.
+ *   2. The steps for THIS engagement, from the service's `engagement`
+ *      frontmatter, so the method lands on something concrete rather than
+ *      staying an abstraction.
+ *
+ * Keeping them in one section is what stops them duplicating each other. As
+ * two sections they read as the same content twice; as a method followed by
+ * its application, the second half is the proof of the first.
+ *
+ * DARK ONLY. Two reasons, and the first is not decoration: without it the
+ * service page runs five light sections in a row, against the two-to-three
+ * rhythm in CLAUDE.md. The second is that this is the page's centrepiece and
+ * deserves to look like it. Every colour below is therefore written for
+ * dark-950 — dropping this into a light Section will produce white text on
+ * white. Note `global.css` sets a colour on h1–h6, which beats an inherited
+ * text-white, so each heading here carries its own class.
+ *
+ * `approachPrinciple` is not filler. A published process invites the fair
+ * suspicion that we run a template over every client, and the line answers it
+ * before the buyer has to ask.
+ */
+import { Icon } from "astro-icon/components";
+import SectionLabel from "../ui/SectionLabel.astro";
+import { consultingApproach, approachPrinciple } from "../../data/consulting";
+
+interface Props {
+  /** The service's own steps, in order. */
+  steps: { title: string; body: string }[];
+  /** Names the service in the step heading so it is not generic. */
+  service: string;
+  /** Optional per-page photograph, placed beside the steps. */
+  image?: { src: string; alt: string; shape: "wide" | "portrait" };
+}
+
+const { steps, service, image } = Astro.props as Props;
+const shortService = service.replace(" Consulting", "");
+---
+
+<div class="max-w-3xl" data-reveal>
+  <SectionLabel onDark>The approach</SectionLabel>
+  <h2 class="mt-3 text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl">
+    Five phases, <span class="text-orange-400">on every engagement we run</span>
+  </h2>
+  <p class="mt-4 text-white/70 measure">
+    You should be able to see how we work before you pay for it. This is the shape of every
+    engagement, whatever it is about — and each phase ends on something you can hold, so you
+    always know what you are waiting for.
+  </p>
+</div>
+
+{/* The rail. A hairline on large screens turns five cards into one sequence;
+    below that they stack, and a horizontal line would point nowhere. */}
+<ol class="relative mt-12 grid gap-8 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-5">
+  <li
+    aria-hidden="true"
+    class="pointer-events-none absolute left-6 right-6 top-8 hidden h-px bg-white/15 lg:block"
+  >
+  </li>
+  {
+    consultingApproach.map((phase, i) => (
+      <li class="relative" data-reveal data-reveal-delay={(i * 0.07).toString()}>
+        {/* One copy of the label, reflowed — beside the badge when the cards
+            stack, under it once they sit on the rail. Rendering it twice and
+            hiding one with CSS would have a screen reader read every phase
+            name twice. */}
+        <div class="flex items-center gap-3 lg:flex-col lg:items-start lg:gap-0">
+          <span class="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-dark-950 text-orange-400">
+            <Icon name={phase.icon} size={24} />
+          </span>
+          <div class="lg:mt-5">
+            <p class="text-xs font-bold uppercase tracking-wider text-white/40">Phase {i + 1}</p>
+            <p class="mt-0.5 text-lg font-black text-white">{phase.name}</p>
+          </div>
+        </div>
+        <p class="mt-3 text-sm leading-relaxed text-white/65">{phase.body}</p>
+        <p class="mt-4 flex items-start gap-2 text-sm font-semibold leading-snug text-orange-300">
+          <Icon name="lucide:corner-down-right" size={15} class="mt-0.5 shrink-0" />
+          <span>{phase.endsWith}</span>
+        </p>
+      </li>
+    ))
+  }
+</ol>
+
+<p
+  class="mt-12 max-w-[680px] rounded-2xl border border-white/15 bg-white/[0.05] p-5 text-sm leading-relaxed text-white/65"
+  data-reveal
+>
+  <Icon name="lucide:info" size={15} class="mr-1.5 inline-block align-[-2px] text-white/45" />
+  {approachPrinciple}
+</p>
+
+{/* The same method, applied. Without this the phases stay abstract; without
+    the phases above, these steps look invented for the page. */}
+{
+  steps.length > 0 && (
+    <div class="mt-16 border-t border-white/10 pt-12">
+      <div class="max-w-3xl" data-reveal>
+        <h3 class="text-2xl font-black text-white sm:text-3xl">
+          Step by step on a {shortService.toLowerCase()} engagement
+        </h3>
+        <p class="mt-3 text-white/70 measure">
+          What those five phases actually look like here, in order, with nothing between them you
+          have not agreed to.
+        </p>
+      </div>
+      <div class={`mt-9 grid gap-8 ${image ? "lg:grid-cols-[minmax(0,1fr)_320px]" : ""}`}>
+        <ol class="grid gap-5 sm:grid-cols-2">
+          {steps.map((step, i) => (
+            <li
+              class="rounded-3xl border border-white/12 bg-white/[0.05] p-7"
+              data-reveal
+              data-reveal-delay={(i * 0.06).toString()}
+            >
+              <span class="flex h-9 w-9 items-center justify-center rounded-full bg-orange-500 text-sm font-black text-dark-950">
+                {i + 1}
+              </span>
+              <h4 class="mt-4 text-base font-black text-white">{step.title}</h4>
+              <p class="mt-2 text-sm leading-relaxed text-white/65">{step.body}</p>
+            </li>
+          ))}
+        </ol>
+        {image && (
+          <figure class="order-last m-0" data-reveal data-reveal-delay="0.1">
+            <img
+              src={image.src}
+              alt={image.alt}
+              width={image.shape === "portrait" ? 900 : 1200}
+              height={image.shape === "portrait" ? 1200 : 800}
+              loading="lazy"
+              decoding="async"
+              class={`w-full rounded-3xl border border-white/10 object-cover shadow-lg ${
+                image.shape === "portrait" ? "aspect-[3/4]" : "aspect-[3/2]"
+              }`}
+            />
+            <figcaption class="mt-3 text-xs leading-relaxed text-white/45">
+              Most of the work happens in short working sessions with the people who own the
+              system — not in a room we sit in alone for six weeks.
+            </figcaption>
+          </figure>
+        )}
+      </div>
+    </div>
+  )
+}

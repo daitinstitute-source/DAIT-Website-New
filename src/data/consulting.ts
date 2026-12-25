@@ -406,3 +406,169 @@ export const consultingRegions: ConsultingRegion[] = [
  */
 export const reachDisclaimer =
   "We do not name clients. Most engagements sit under confidentiality terms that do not permit it, and we would rather tell you where and in what sectors we have worked than imply a permission we do not have.";
+
+/* ------------------------------------------------------------------ */
+/* The approach                                                        */
+/* ------------------------------------------------------------------ */
+
+export interface ApproachPhase {
+  /** Short verb. These are the names a client will repeat back to us. */
+  name: string;
+  /** What actually happens, in the first person. */
+  body: string;
+  /** The artefact or decision the phase ends on. Nothing vague here. */
+  endsWith: string;
+  icon: string;
+}
+
+/**
+ * The method, identical on every engagement and every service page.
+ *
+ * Why it is fixed and published: a buyer comparing three advisers cannot
+ * evaluate expertise from a website, so they evaluate process instead — it is
+ * the one thing they can check against what actually happens later. A firm
+ * that will not say how it works before the contract usually has no method,
+ * only availability.
+ *
+ * It is deliberately short. Five phases a client can hold in their head beats
+ * a twelve-box framework nobody reads, and each one names what it ends on, so
+ * the client always knows what they are waiting for.
+ *
+ * This is NOT the same thing as `engagement` in a service's frontmatter. That
+ * is the choreography of one particular piece of work — who we talk to in week
+ * one of a GenAI review. This is the shape all of them share.
+ */
+export const consultingApproach: ApproachPhase[] = [
+  {
+    name: "Frame",
+    body: "We agree the decision you are actually making, and what evidence would change it. Most engagements that disappoint were scoped around a technology instead of a decision, and nobody noticed until the readout.",
+    endsWith: "A one-page scope you sign off before any work starts",
+    icon: "lucide:target",
+  },
+  {
+    name: "Evidence",
+    body: "We look at what is really running — systems, data, contracts, spend — and talk to the people who operate it rather than the people who present it. No recommendation is formed before this is done.",
+    endsWith: "Findings written down, including the inconvenient ones",
+    icon: "lucide:search",
+  },
+  {
+    name: "Options",
+    body: "Two or three routes, costed, with the trade-offs stated plainly. One of them is always the option where you change nothing, because sometimes that is the right answer and you deserve to see its cost next to the others.",
+    endsWith: "A comparison you could take into a board meeting",
+    icon: "lucide:git-branch",
+  },
+  {
+    name: "Decision",
+    body: "We make a recommendation and show the reasoning behind it, in front of whoever signs. If your team disagrees, that conversation happens here, with us in the room, not three months into a build.",
+    endsWith: "A recommendation, with the reasoning in the open",
+    icon: "lucide:check-check",
+  },
+  {
+    name: "Handover",
+    body: "The plan, the sequence, the risks and the things we would check at each gate, written so your team or the partner you appoint can act on it. If we are not needed after this, that is the engagement working.",
+    endsWith: "Documents your team can use without us in the room",
+    icon: "lucide:package-check",
+  },
+];
+
+/**
+ * Shown under the rail. The honest caveat matters more than the method: a
+ * published process invites the reasonable suspicion that we run a template
+ * over every client regardless of their situation.
+ */
+export const approachPrinciple =
+  "The phases are fixed. The questions inside them are not — a vendor selection and a GenAI readiness review share this shape and almost nothing else. If an engagement should skip a phase, we say so in the scope rather than billing you for it.";
+
+/* ------------------------------------------------------------------ */
+/* The bench                                                           */
+/* ------------------------------------------------------------------ */
+
+export interface BenchRole {
+  /** Role title, not a person. Names stay with the consulting profile. */
+  title: string;
+  /** Experience band, honest and wide rather than falsely precise. */
+  years: string;
+  /** What this role is actually on the engagement to do. */
+  does: string;
+  /** The level of work it is normally brought in for. */
+  level: string;
+  icon: string;
+}
+
+/**
+ * The people a longer engagement can draw on, by role.
+ *
+ * No names, by the owner's instruction — those sit in the consulting profile
+ * that goes out on request. What can be published is the shape of the bench,
+ * which is what a buyer is really asking: will the senior person who sold this
+ * also be the one doing it, and who else turns up?
+ *
+ * Ordered senior to junior on purpose. A buyer scanning this wants to know the
+ * top of the bench first; the fact that it goes all the way down to an
+ * associate is the second question, not the first.
+ */
+export const consultingBench: BenchRole[] = [
+  {
+    title: "Principal consultant",
+    years: "20+ years",
+    does: "Owns the recommendation and sits in the board conversation. Present on every engagement, not just the sales call.",
+    level: "Programme and board level",
+    icon: "lucide:compass",
+  },
+  {
+    title: "Engagement lead",
+    years: "14–18 years",
+    does: "Runs the engagement day to day, holds the scope, and is the person your team actually calls.",
+    level: "Programme and workstream",
+    icon: "lucide:clipboard-list",
+  },
+  {
+    title: "Enterprise / solution architect",
+    years: "12–16 years",
+    does: "Judges whether a target architecture survives contact with your existing estate, licences and integration debt.",
+    level: "Workstream",
+    icon: "lucide:network",
+  },
+  {
+    title: "AI & data lead",
+    years: "10–14 years",
+    does: "Decides what is worth modelling and what is a reporting problem wearing an AI costume. Owns data readiness.",
+    level: "Workstream",
+    icon: "lucide:brain-circuit",
+  },
+  {
+    title: "Cloud & platform consultant",
+    years: "8–12 years",
+    does: "Sizes, costs and sequences the platform work, including the migration nobody budgeted for.",
+    level: "Workstream",
+    icon: "lucide:cloud-cog",
+  },
+  {
+    title: "Data engineer",
+    years: "5–8 years",
+    does: "Gets into the actual tables. Most readiness findings come from this seat, not from the workshops.",
+    level: "Delivery",
+    icon: "lucide:database",
+  },
+  {
+    title: "Business analyst",
+    years: "4–7 years",
+    does: "Maps the process as operated rather than as documented, and writes the requirements someone can build from.",
+    level: "Delivery",
+    icon: "lucide:list-checks",
+  },
+  {
+    title: "Associate consultant",
+    years: "2–4 years",
+    does: "Does the legwork — data pulls, vendor questionnaires, interview notes — so senior time goes on judgement.",
+    level: "Support",
+    icon: "lucide:user-round-search",
+  },
+];
+
+/**
+ * Shown with the bench. Without it the list reads as a promise that eight
+ * people turn up to a two-week review, which is neither true nor desirable.
+ */
+export const benchNote =
+  "Not everyone here appears on every engagement — a two-week review is usually one or two people, and the scope says which. The bench is what a longer piece of work can draw on, and it is composed per engagement rather than sold as a fixed team. Names, backgrounds and the engagements behind them are in the consulting profile, which we send on request.";

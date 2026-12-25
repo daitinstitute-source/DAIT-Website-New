@@ -61,29 +61,59 @@ All cropped to 1200x675 (the house standard the blog detail page renders at
 
 ## Consulting pages
 
-| File | Pexels photo | Photographer |
-|---|---|---|
-| `public/images/consulting/engagement-board.jpg` | [Close Up Photo of Sticky Notes on Whiteboard](https://www.pexels.com/photo/close-up-photo-of-sticky-notes-on-whiteboard-5990265/) | cottonbro studio |
-| `public/images/consulting/working-session.jpg` | [Discussion in Conference Room](https://www.pexels.com/photo/discussion-in-conference-room-7964412/) | Felicity Tai |
-| `public/images/consulting/review-meeting.jpg` | [Three Business People Looking at Laptop on the Table](https://www.pexels.com/photo/three-business-people-looking-at-laptop-on-the-table-8133855/) | Alena Darmel |
+Every live service page carries **its own hero and its own inline photograph**.
+That is deliberate: a single stock set reused across seven pages reads as one
+stock set reused across seven pages, and a hero backdrop should show the kind of
+work the page is actually about.
 
-The hero image is deliberately an environmental shot — a real planning board,
-no faces.
+Files live at `public/images/consulting/<page-key>/hero.jpg` (1800x900, used as
+a low-opacity backdrop) and `.../inline.jpg` (1200x800 wide or 900x1200
+portrait). The frontmatter key is `images` in each service's MDX; the page runs
+both through `existingImage()`, so a typo degrades to no photograph rather than
+to a broken image on a live sales page.
 
-The two photographs with people in them were added later, on the owner's
-instruction, to break up long stretches of text on the service pages. They are
-used under two standing constraints, both of which the alt text has to carry:
+| Page key | Slot | Pexels photo | Photographer |
+|---|---|---|---|
+| `genai` | hero | [People Sitting on Swivel Chairs](https://www.pexels.com/photo/people-sitting-on-swivel-chairs-7580648/) | RDNE Stock project |
+| `genai` | inline | [People in a Meeting while Standing](https://www.pexels.com/photo/people-in-a-meeting-while-standing-7581110/) | RDNE Stock project |
+| `b2b-growth` | hero | [Woman Wearing a Blazer Holding White Printer Paper](https://www.pexels.com/photo/woman-wearing-a-blazer-holding-white-printer-paper-7580637/) | RDNE Stock project |
+| `b2b-growth` | inline | [People Talking in the Office](https://www.pexels.com/photo/people-talking-in-the-office-7580644/) | RDNE Stock project |
+| `training` | hero | [Man in Black Long Sleeve Shirt Standing In Front of his Colleagues](https://www.pexels.com/photo/man-in-black-long-sleeve-shirt-standing-in-front-of-his-colleagues-7581114/) | RDNE Stock project |
+| `training` | inline | [Man in Black Dress Shirt Holding a Whiteboard](https://www.pexels.com/photo/man-in-black-dress-shirt-holding-a-whiteboard-7581122/) | RDNE Stock project |
+| `demand-gen` | hero | [A Woman in the Office Holding a Document with with Graphs](https://www.pexels.com/photo/a-woman-in-the-office-holding-a-document-with-with-graphs-7845035/) | RDNE Stock project |
+| `demand-gen` | inline | [Woman Holding Papers Standing Next to a Charts Bulletin](https://www.pexels.com/photo/woman-holding-papers-standing-next-to-a-charts-bulletin-9304688/) | Mikhail Nilov |
+| `manufacturing` | hero | [Indian Textile Factory Workers Operating Machinery](https://www.pexels.com/photo/indian-textile-factory-workers-operating-machinery-31212955/) | EqualStock IN |
+| `manufacturing` | inline | [Men Inside an Office](https://www.pexels.com/photo/men-inside-an-office-7581016/) | RDNE Stock project |
+| `sales-enablement` | hero | [Men Standing in the Middle of an Office](https://www.pexels.com/photo/men-standing-in-the-middle-of-an-office-7580824/) | RDNE Stock project |
+| `sales-enablement` | inline | [Man in Blue Dress Shirt Beside Woman in Gray Long Sleeve Dress](https://www.pexels.com/photo/man-in-blue-dress-shirt-beside-woman-in-gray-long-sleeve-dress-7580636/) | RDNE Stock project |
+| `vendor-advisory` | hero | [Colleagues Sitting by Table at Office](https://www.pexels.com/photo/colleagues-sitting-by-table-at-office-8101931/) | Mikhail Nilov |
+| `vendor-advisory` | inline | [Discussion in Conference Room](https://www.pexels.com/photo/discussion-in-conference-room-7964412/) | Felicity Tai |
 
-1. Never imply the people are DAIT's staff, consultants or clients. The alt
-   text describes what is in the frame ("three colleagues at a conference
-   table"), never who they are. This is a Pexels licence condition as well as
-   an honesty one — the licence forbids implying endorsement by people shown
-   in the imagery.
-2. Never caption one as a DAIT engagement, office or workshop.
+### Standing constraints on these photographs
 
-The general risk still stands: a generic "consulting team" photo costs a
+The owner asked for South Asian and East Asian faces across the consulting
+pages, and for men and women in both. The set above was picked on that basis.
+Two rules go with it, and the alt text is where they are enforced:
+
+1. **Never imply the people are DAIT's staff, consultants or clients.** Alt text
+   describes what is in the frame — "three colleagues at a conference table" —
+   and never who they are. This is a Pexels licence condition as well as an
+   honesty one: the licence forbids implying endorsement by people shown in the
+   imagery.
+2. **Never caption one as a DAIT engagement, office, centre or workshop.**
+
+The hero images are decoration, so they render with an empty `alt` inside an
+`aria-hidden` backdrop. A backdrop a screen reader announces is noise.
+
+The underlying risk has not gone away: a generic "consulting team" photo costs a
 consulting page credibility, because every buyer has seen the same faces on
-fifty other sites. Keep them supporting the copy, not standing in for proof.
+fifty other sites. Keep them supporting the copy, never standing in for proof.
+
+Retired: `engagement-board.jpg` (cottonbro studio), `working-session.jpg`
+(Felicity Tai) and `review-meeting.jpg` (Alena Darmel) were shared across all
+service pages before the per-page set replaced them. The Felicity Tai frame
+survives as `vendor-advisory/inline.jpg`; the other two were removed, the Alena
+Darmel one because it did not meet the faces brief.
 
 ## Not recorded here
 

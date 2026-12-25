@@ -327,6 +327,37 @@ const consulting = defineCollection({
         yourTime: z.string(),
       })
       .optional(),
+    /**
+     * Per-page photography. Every service page carries its own frames, so the
+     * set never reads as one stock pack reused across the practice and the
+     * hero backdrop matches the work the page is actually about.
+     *
+     * `hero` is a wide shot sat behind the dark hero at low opacity. It is
+     * decoration, so it renders with an empty alt and aria-hidden — a backdrop
+     * a screen reader announces is noise, not information.
+     *
+     * `inline` sits in a content column and IS content, so its alt is
+     * required by the type.
+     *
+     * Alt text describes the frame and nothing else. These are licensed stock
+     * photographs; saying or implying the people are DAIT's staff, consultants
+     * or clients would be untrue, and the Pexels licence separately forbids
+     * implying endorsement by people shown in the imagery. See
+     * IMAGE-CREDITS.md, which records that constraint with the credits.
+     */
+    images: z
+      .object({
+        hero: z.string().optional(),
+        inline: z
+          .object({
+            src: z.string(),
+            alt: z.string(),
+            /** Drives the aspect box it is cropped into on the page. */
+            shape: z.enum(["wide", "portrait"]).default("wide"),
+          })
+          .optional(),
+      })
+      .optional(),
     /** The situation a buyer is in when they look for this. */
     heroIntro: z.string(),
     /** Problems DAIT gets called in for — the page's qualifying section. */

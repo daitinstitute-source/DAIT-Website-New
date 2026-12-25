@@ -6,6 +6,13 @@
  *   white   : white light section (alternate)
  *   dark    : DAIT near-black dark section
  * `full` renders the background full-bleed but keeps content in the container.
+ *
+ * A `backdrop` slot renders full-bleed BEHIND everything, outside the
+ * container — a hero photograph belongs edge to edge, not boxed to 1100px.
+ * Filling it also clips the section, so a scaled or offset backdrop cannot
+ * spill into the sections above and below. The slot is decoration: whatever
+ * goes in it should carry its own aria-hidden, and anything load-bearing
+ * belongs in the default slot instead.
  */
 type Tone = "surface" | "white" | "dark";
 interface Props {
@@ -31,13 +38,21 @@ const tones: Record<Tone, string> = {
   dark: "bg-dark-950 text-white/80",
 };
 const isDark = tone === "dark";
+const hasBackdrop = Astro.slots.has("backdrop");
 ---
 
 <Tag
   id={id}
-  class={`relative py-16 sm:py-20 lg:py-24 ${tones[toneKey]} ${className}`}
+  class={`relative py-16 sm:py-20 lg:py-24 ${hasBackdrop ? "overflow-hidden" : ""} ${tones[toneKey]} ${className}`}
   data-section-tone={tone}
 >
+  {
+    hasBackdrop && (
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+        <slot name="backdrop" />
+      </div>
+    )
+  }
   {
     isDark && (
       <div

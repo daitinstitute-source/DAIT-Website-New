@@ -1,0 +1,133 @@
+---
+/**
+ * ConsultingBench — the people a longer engagement can draw on, by role.
+ *
+ * This answers the question a buyer asks straight after "what does it cost?":
+ * is the senior person selling this the one who shows up, and who else turns
+ * up with them? A boutique practice that cannot answer it loses to a firm
+ * that can, regardless of who is actually better.
+ *
+ * No names. That is the owner's standing instruction, and it is the right one
+ * while the engagements behind these people sat under other firms' contracts.
+ * Role, experience band and what the seat is for can all be said truthfully;
+ * names go out with the consulting profile, on request.
+ *
+ * `benchNote` is load-bearing, not a footnote. Eight role cards with no
+ * caveat read as a promise that eight people arrive for a two-week review —
+ * which would be untrue, and would also be a terrible way to run one.
+ *
+ * Motion matches IndustryMarquee and ToolsMarquee: duplicated track,
+ * duplicates aria-hidden so each role is announced once, paused on hover and
+ * focus-within, and stopped into a wrapped grid under prefers-reduced-motion.
+ * Slower than the sector slider — these cards carry three lines each.
+ */
+import { Icon } from "astro-icon/components";
+import SectionLabel from "../ui/SectionLabel.astro";
+import { consultingBench, benchNote } from "../../data/consulting";
+
+interface Props {
+  /** Names the service in the lead line so the section is not generic. */
+  service?: string;
+  /** Seconds for one full pass. */
+  seconds?: number;
+}
+
+const { service, seconds = 75 } = Astro.props as Props;
+const loop = [...consultingBench, ...consultingBench];
+---
+
+<div class="max-w-3xl" data-reveal>
+  <SectionLabel>Who you get</SectionLabel>
+  <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
+    We bring the resources <span class="text-orange-500">a decision this size needs</span>
+  </h2>
+  <p class="mt-4 text-ink-600 measure">
+    {
+      service
+        ? `A ${service.toLowerCase()} decision is rarely one person's job. These are the seats we staff from, senior to junior — composed per engagement, and named in the scope before it starts.`
+        : "These are the seats we staff from, senior to junior — composed per engagement, and named in the scope before it starts."
+    }
+  </p>
+</div>
+
+<div class="bench-wrap mt-9" style={`--bench-duration:${seconds}s`}>
+  <div class="bench-mask overflow-hidden">
+    <ul class="bench-track flex w-max items-stretch gap-5 py-1">
+      {
+        loop.map((role, i) => (
+          <li
+            class="flex w-[310px] shrink-0 flex-col rounded-2xl border border-border bg-white p-6 shadow-sm"
+            aria-hidden={i >= consultingBench.length ? "true" : undefined}
+          >
+            <div class="flex items-start justify-between gap-3">
+              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-50 text-accent-600">
+                <Icon name={role.icon} size={19} />
+              </span>
+              <span class="rounded-full bg-orange-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-orange-600">
+                {role.years}
+              </span>
+            </div>
+            <p class="mt-4 text-[15px] font-bold leading-snug text-ink-900">{role.title}</p>
+            <p class="mt-2 flex-1 text-sm leading-relaxed text-ink-500">{role.does}</p>
+            <p class="mt-4 flex items-center gap-2 border-t border-border pt-3 text-xs font-bold uppercase tracking-wider text-ink-400">
+              <Icon name="lucide:layers" size={14} />
+              {role.level}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+
+<p
+  class="mt-8 max-w-[680px] rounded-2xl border border-border bg-surface-50 p-5 text-sm leading-relaxed text-ink-500"
+  data-reveal
+>
+  <Icon name="lucide:users-round" size={15} class="mr-1.5 inline-block align-[-2px] text-ink-400" />
+  {benchNote}
+</p>
+
+<style>
+  .bench-track {
+    animation: bench-scroll var(--bench-duration, 75s) linear infinite;
+  }
+  @keyframes bench-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      /* The gap trailing the first pass belongs to the track, so -50% alone
+         would land half a gap short of the duplicate's first card. */
+      transform: translateX(calc(-50% - 0.625rem));
+    }
+  }
+  .bench-wrap:hover .bench-track,
+  .bench-wrap:focus-within .bench-track {
+    animation-play-state: paused;
+  }
+  .bench-mask {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bench-track {
+      animation: none;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .bench-mask {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    /* Stopped, the duplicate pass would simply show every role twice. */
+    .bench-track > li[aria-hidden="true"] {
+      display: none;
+    }
+    .bench-track > li {
+      width: 100%;
+      max-width: 310px;
+      flex: 1 1 260px;
+    }
+  }
+</style>
