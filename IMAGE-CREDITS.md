@@ -1,0 +1,77 @@
+# Image credits
+
+Provenance for every stock photo used on this site. Kept out of `public/` on
+purpose — it is a record for us, not a page for visitors.
+
+## Why this file exists
+
+The Pexels licence does **not** require attribution. We keep this record anyway
+so that, years from now, anyone can answer "where did this image come from and
+are we allowed to use it?" without guessing. An image whose origin nobody can
+name is an image nobody can defend.
+
+## The licence we rely on
+
+All photos below come from **Pexels** (<https://www.pexels.com/license/>),
+checked on 25 Dec 2026. In the licence's own words:
+
+- "All photos and videos on Pexels are free to use."
+- "Attribution is not required. Giving credit to the photographer or Pexels is
+  not necessary but always appreciated."
+- Permitted uses explicitly include "On your website, blog or app" and
+  "Create unique ads, banners and marketing campaigns with photos from Pexels
+  and promote your product."
+
+What the licence forbids, quoted:
+
+- "Identifiable people may not appear in a bad light or in a way that is offensive."
+- "Don't sell unaltered copies of a photo or video, e.g. as a poster, print or
+  on a physical product without modifying it first."
+- "Don't imply endorsement of your product by people or brands on the imagery."
+- "Don't redistribute or sell the photos and videos on other stock photo or
+  wallpaper platforms."
+- "Don't use the photos or videos as part of your trade-mark, design-mark,
+  trade-name, business name or service mark."
+
+**These are not public-domain images.** The photographer still holds copyright;
+Pexels grants a free, broad licence to use them. That licence covers everything
+this site does with them, but it is a grant, not an absence of rights.
+
+**Two rules that follow from the restrictions, and that we must keep keeping:**
+
+1. Never present a stock photo as DAIT's own centre, batch, faculty or students.
+   That would imply the people in it endorse us. Alt text stays descriptive
+   ("Students working at desktop computers in a computer lab"), never
+   possessive ("our students").
+2. Never use a stock photo in the logo, favicon or anything trade-mark-like.
+
+## Blog covers
+
+All cropped to 1200x675 (the house standard the blog detail page renders at
+`aspect-[16/9]` and reuses as the OG image).
+
+| File | Pexels photo | Photographer |
+|---|---|---|
+| `public/images/blog/ai-skills-freshers.jpg` | [Students Studying on Computers in Classroom](https://www.pexels.com/photo/students-studying-on-computers-in-classroom-5530515/) | Thành Đỗ |
+| `public/images/blog/digital-marketing-career.jpg` | [Close-Up Shot of a Laptop Computer](https://www.pexels.com/photo/close-up-shot-of-a-laptop-computer-12969403/) | Atlantic Ambience |
+| `public/images/blog/fresher-vs-professional.jpg` | [Focused tutor and student doing homework assignment using laptop](https://www.pexels.com/photo/focused-tutor-and-student-doing-homework-assignment-using-laptop-4308095/) | Ketut Subiyanto |
+| `public/images/blog/how-to-become-a-data-analyst.jpg` | [Statistics Displayed on a Monitor](https://www.pexels.com/photo/statistics-displayed-on-a-monitor-5466250/) | Antoni Shkraba |
+| `public/images/blog/will-ai-replace-developers.jpg` | [Man Writing a Code on a Computer and Laptop](https://www.pexels.com/photo/man-writing-a-code-on-a-computer-and-laptop-9553905/) | Mikhail Fesenko |
+
+## Not recorded here
+
+`public/images/blog/which-it-course-after-graduation.jpg` predates this file and
+its source was not written down at the time. Replace it when convenient, or
+track down its origin and add the row.
+
+Photographs of real people connected to DAIT (leadership portraits, centre
+photos) are not stock and are not listed here — they are supplied by the
+institute.
+
+## Adding a new image
+
+1. Pexels or Pixabay only, and only real photographs — no AI-generated images,
+   no illustrations.
+2. Download and self-host it. Never hotlink to the stock site.
+3. Crop to 1200x675, JPEG, under 200 KB.
+4. Add a row above with the photo page URL and the photographer's name.
