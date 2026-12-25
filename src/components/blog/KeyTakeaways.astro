@@ -1,0 +1,41 @@
+---
+/**
+ * KeyTakeaways — the "In 30 seconds" box at the top of an article.
+ *
+ * Two jobs. For a human skimming on a phone it answers "is this worth my
+ * eight minutes?" before they bounce. For an answer engine — Google's AI
+ * Overviews, ChatGPT, Perplexity — it is the cleanest extractable summary on
+ * the page, which is increasingly how a post gets cited rather than clicked.
+ *
+ * So each item must stand alone: a complete claim with its own numbers, not
+ * "it depends on several factors" or a tease that only makes sense after
+ * reading the section it points at.
+ */
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  items: string[];
+  title?: string;
+}
+
+const { items, title = "In 30 seconds" } = Astro.props as Props;
+---
+
+{
+  items.length > 0 && (
+    <aside class="mb-9 rounded-2xl border border-accent-500/30 bg-accent-50/60 p-6" aria-label={title}>
+      <h2 class="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-accent-600">
+        <Icon name="lucide:zap" size={16} />
+        {title}
+      </h2>
+      <ul class="mt-4 space-y-2.5">
+        {items.map((item) => (
+          <li class="flex gap-2.5 text-[0.95rem] leading-relaxed text-ink-600">
+            <Icon name="lucide:check" size={17} class="mt-1 shrink-0 text-accent-600" />
+            <span set:html={item} />
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )
+}

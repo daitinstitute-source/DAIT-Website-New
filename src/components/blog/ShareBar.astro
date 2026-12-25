@@ -1,0 +1,129 @@
+---
+/**
+ * ShareBar — share links for an article.
+ *
+ * Plain <a href> share URLs, no SDKs. Loading LinkedIn's or Meta's share
+ * script on every article would cost more than the feature is worth and would
+ * put a third-party tracker on a page that currently has none.
+ *
+ * Order is deliberate: LinkedIn first because IT-career content travels there,
+ * WhatsApp second because for this audience peer-to-peer forwarding is likely
+ * to beat every social network, then X, then copy-link for everything else.
+ *
+ * LinkedIn renders a preview card from the page's own OG tags, so the share
+ * looks right only because BaseLayout emits an absolute og:image — see the
+ * blog detail page, which passes the 1200x675 cover through as ogImage.
+ */
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  /** Absolute canonical URL of the post. */
+  url: string;
+  /** Post title, already year-resolved. */
+  title: string;
+  /** "top" sits under the hero meta row; "bottom" follows the FAQs. */
+  placement?: "top" | "bottom";
+  class?: string;
+}
+
+const { url, title, placement = "top", class: className = "" } = Astro.props as Props;
+
+const enc = encodeURIComponent;
+const links = [
+  {
+    name: "LinkedIn",
+    icon: "simple-icons:linkedin",
+    href: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`,
+  },
+  {
+    name: "WhatsApp",
+    icon: "simple-icons:whatsapp",
+    href: `https://wa.me/?text=${enc(`${title} ${url}`)}`,
+  },
+  {
+    name: "X",
+    icon: "simple-icons:x",
+    href: `https://twitter.com/intent/tweet?url=${enc(url)}&text=${enc(title)}`,
+  },
+];
+
+const label = placement === "top" ? "Share this article" : "Found this useful? Share it";
+---
+
+<div
+  class:list={[
+    "flex flex-wrap items-center gap-x-3 gap-y-2",
+    placement === "bottom" && "rounded-2xl border border-border bg-white p-5",
+    className,
+  ]}
+>
+  <span
+    class:list={[
+      "text-xs font-bold uppercase tracking-wider",
+      placement === "top" ? "text-white/70" : "text-ink-500",
+    ]}>{label}</span
+  >
+
+  <div class="flex items-center gap-2">
+    {
+      links.map((l) => (
+        <a
+          href={l.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Share on ${l.name}`}
+          title={`Share on ${l.name}`}
+          class:list={[
+            "inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors",
+            placement === "top"
+              ? "border-white/35 text-white hover:bg-white/15"
+              : "border-border text-ink-500 hover:border-accent-500 hover:bg-accent-50 hover:text-accent-600",
+          ]}
+        >
+          <Icon name={l.icon} size={16} />
+        </a>
+      ))
+    }
+
+    {/* Copy link. The only part of this component that needs JavaScript, and it
+        degrades to a dead button rather than a broken page without it. */}
+    <button
+      type="button"
+      data-copy-link={url}
+      aria-label="Copy link to this article"
+      title="Copy link"
+      class:list={[
+        "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-bold transition-colors",
+        placement === "top"
+          ? "border-white/35 text-white hover:bg-white/15"
+          : "border-border text-ink-500 hover:border-accent-500 hover:bg-accent-50 hover:text-accent-600",
+      ]}
+    >
+      <Icon name="lucide:link" size={15} />
+      <span data-copy-label>Copy link</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  // One listener for every ShareBar on the page (there are two).
+  document.querySelectorAll<HTMLButtonElement>("[data-copy-link]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const url = btn.dataset.copyLink ?? "";
+      const label = btn.querySelector<HTMLElement>("[data-copy-label]");
+      if (!label) return;
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        // Clipboard API needs a secure context and permission. If it refuses,
+        // say so rather than silently pretending the copy worked.
+        label.textContent = "Press Ctrl+C";
+        window.prompt("Copy this link:", url);
+        window.setTimeout(() => (label.textContent = "Copy link"), 2500);
+        return;
+      }
+      label.textContent = "Copied";
+      window.setTimeout(() => (label.textContent = "Copy link"), 2000);
+    });
+  });
+</script>

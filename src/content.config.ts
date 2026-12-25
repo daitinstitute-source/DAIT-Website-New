@@ -201,6 +201,12 @@ const blog = defineCollection({
     category: z.string().default("Career Guide"),
     tags: z.array(z.string()).default([]),
     readMinutes: z.number().default(5),
+    // "In 30 seconds" box at the top of the article. Each line must stand on
+    // its own with its own numbers — a skimmer who reads only this box should
+    // leave with the post's actual answer, and an answer engine quoting the
+    // box should quote something true without the surrounding paragraphs.
+    // Inline HTML is allowed (<strong>) because the box renders it.
+    takeaways: z.array(z.string()).default([]),
     // Optional cover photo (public path, e.g. /images/blog/<slug>.jpg). Falls back
     // to a branded gradient banner when absent — drop a real photo in to humanise.
     image: z.string().optional(),

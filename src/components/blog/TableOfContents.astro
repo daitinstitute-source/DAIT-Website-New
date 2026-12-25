@@ -1,0 +1,71 @@
+---
+/**
+ * TableOfContents — jump links built from the article's own H2/H3 headings.
+ *
+ * Astro's render() hands back a heading list with the slugs it already put on
+ * the markdown headings, so this stays in step with the article automatically:
+ * nobody has to maintain a list, and it cannot drift out of date.
+ *
+ * It is a <details>, open by default, with no JavaScript. On a phone a reader
+ * can fold it away; on desktop it is simply there. A JS accordion would be the
+ * same thing with more to go wrong.
+ *
+ * Below a threshold of headings a contents box is noise, so it renders nothing.
+ */
+import { Icon } from "astro-icon/components";
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+  /** Don't bother rendering for a short post. */
+  minHeadings?: number;
+}
+
+const { headings, minHeadings = 4 } = Astro.props as Props;
+
+// H2 and H3 only. H1 is the page title and H4+ is detail nobody jumps to.
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const show = items.filter((h) => h.depth === 2).length >= minHeadings;
+---
+
+{
+  show && (
+    <details
+      open
+      class="group mb-9 rounded-2xl border border-border bg-white p-5 shadow-sm"
+      aria-label="Table of contents"
+    >
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-xs font-bold uppercase tracking-wider text-ink-500">
+        <span class="inline-flex items-center gap-2">
+          <Icon name="lucide:list" size={15} />
+          On this page
+        </span>
+        <Icon
+          name="lucide:chevron-down"
+          size={17}
+          class="shrink-0 text-accent-600 transition-transform group-open:rotate-180"
+        />
+      </summary>
+      <ol class="mt-4 space-y-1.5 text-sm">
+        {items.map((h) => (
+          <li class:list={[h.depth === 3 && "ml-4"]}>
+            <a
+              href={`#${h.slug}`}
+              class:list={[
+                "block rounded-md px-2 py-1 -mx-2 transition-colors hover:bg-accent-50 hover:text-accent-600",
+                h.depth === 2 ? "font-semibold text-ink-600" : "text-ink-500",
+              ]}
+            >
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </details>
+  )
+}
