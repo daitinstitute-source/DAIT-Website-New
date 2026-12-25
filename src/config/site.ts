@@ -329,7 +329,7 @@ export const siteConfig = {
         name: "Prof. D. R. Dhakne",
         title: "Founder · Schools & coaching institutes, Sambhaji Nagar",
         also: "",
-        photo: "",
+        photo: "/images/group/team/dr-dhakne.jpg",
         founder: false,
         late: false,
       },
