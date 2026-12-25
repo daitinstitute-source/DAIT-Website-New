@@ -789,11 +789,16 @@ export const platformIcons: Record<string, string> = {
 /**
  * Shown under the platform wall, and it is not boilerplate.
  *
- * The page carries an independence section a few screens down which says, in
- * as many words, that we hold "no referral fees, no reseller margin, no
- * partner tier to protect". A logo wall presented as partnerships would
- * contradict the strongest trust claim on the page — so this one is framed as
- * what it is, and the framing is turned into part of the same argument.
+ * A logo wall presented as partnerships would be a claim we cannot support:
+ * there is no reseller agreement or partner tier behind any of these marks.
+ * So the section is framed as what it actually is, and the absence is turned
+ * into the argument rather than hidden.
+ *
+ * This line used to share the page with a dedicated independence section,
+ * which carried the same point at length. That section was removed on the
+ * owner's instruction, which makes this note the only place the page states
+ * it — do not trim it on the grounds that it repeats something, because it
+ * no longer does.
  */
 export const platformNote =
   "These are platforms we assess, compare and design around — not partnerships. We hold no reseller margin or partner tier with any vendor on this page, which is the point: a shortlist from us is a shortlist, not a favour being returned. All names and marks belong to their owners.";

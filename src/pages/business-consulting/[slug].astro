@@ -24,7 +24,6 @@ import Section from "../../components/ui/Section.astro";
 import SectionLabel from "../../components/ui/SectionLabel.astro";
 import Button from "../../components/ui/Button.astro";
 import ConsultingForm from "../../components/forms/ConsultingForm.tsx";
-import IndependenceNote from "../../components/consulting/IndependenceNote.astro";
 import PracticeCredibility from "../../components/consulting/PracticeCredibility.astro";
 import DiagnosticOffer from "../../components/consulting/DiagnosticOffer.astro";
 import PracticeReach from "../../components/consulting/PracticeReach.astro";
@@ -221,9 +220,8 @@ if (d.faqs.length > 0) {
   {/* ── Platforms and vendors (WHITE) ───────────────────────
       Logos, not a name ticker: an enterprise buyer scanning this is checking
       whether we have met their stack. Framed as platforms we assess rather
-      than partnerships — see PlatformWall's header note, and the
-      independence section further down that this has to stay consistent
-      with. */}
+      than partnerships, never as partnerships — see PlatformWall's header
+      note for why that wording is load-bearing. */}
   {
     d.technologies.length > 0 && (
       <Section tone="white">
@@ -323,25 +321,18 @@ if (d.faqs.length > 0) {
     <StrategyOutcome service={d.title} deliverables={d.deliverables} forWho={d.forWho} />
   </Section>
 
-  {/* ── Why independent (DARK) ───────────────────────────────
-      The differentiator gets its own section, because it is the one claim a
-      Big 4 or SI page structurally cannot make. */}
-  <Section tone="dark">
-    <IndependenceNote service={d.title} boundary={d.boundary} />
-  </Section>
-
   {/* ── Where we have worked (LIGHT) ─────────────────────────
       Stands in for the logo wall and the case-study grid, neither of which
       this practice can run while client contracts forbid naming. Region and
       sector are what can be said truthfully without naming anyone, and they
       answer what a buyer actually wanted from the logos. */}
-  <Section tone="surface">
+  <Section tone="white">
     <PracticeReach service={d.title.replace(" Consulting", "")} />
   </Section>
 
 
-  <!-- ── Who stands behind the advice (WHITE) ──────────────── -->
-  <Section tone="white">
+  <!-- ── Who stands behind the advice (LIGHT) ──────────────── -->
+  <Section tone="surface">
     <PracticeCredibility
       service={d.title}
       category={d.category}
@@ -352,7 +343,7 @@ if (d.faqs.length > 0) {
   {/* Optional long-form body, same slot pattern as the program pages. */}
   {
     hasBody && (
-      <Section tone="surface">
+      <Section tone="white">
         <div class="article measure" data-reveal>
           <Content />
         </div>
@@ -366,7 +357,7 @@ if (d.faqs.length > 0) {
       /* White when an MDX body precedes this, since that section is also
          surface and the two would meet with no visual break. No consulting
          page has a body today, so this only matters for the first one. */
-      <Section tone={hasBody ? "white" : "surface"}>
+      <Section tone={hasBody ? "surface" : "white"}>
         <div class="max-w-3xl" data-reveal>
           <SectionLabel>Common questions</SectionLabel>
           <h2 class="mt-3 text-3xl sm:text-4xl text-ink-900">
