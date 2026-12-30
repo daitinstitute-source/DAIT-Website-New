@@ -21,6 +21,10 @@
  *     it — no notes tab, no manual edits to column order.
  *  2. Extensions → Apps Script. Delete whatever is in Code.gs and paste this
  *     whole file.
+ *     If that menu fails with "Sorry, unable to open the file at present",
+ *     more than one Google account is signed in. Open the Sheet in an
+ *     Incognito window with only the owner account, or take the standalone
+ *     route described at SHEET_ID below.
  *  3. Generate a long random secret and put it in SECRET below. Do NOT reuse a
  *     password you have anywhere else. On Windows, in Git Bash:
  *         openssl rand -hex 24
@@ -57,6 +61,50 @@ var SECRET = 'PASTE_YOUR_GENERATED_SECRET_HERE';
 
 /** The tab holding every lead. Created automatically if missing. */
 var TAB = 'Leads';
+
+/**
+ * Leave BLANK for the normal setup, where this script is bound to the Sheet
+ * (Extensions → Apps Script) and finds it on its own.
+ *
+ * Fill it in only if you had to create a STANDALONE project instead, at
+ * script.google.com → New project. That route exists because
+ * "Extensions → Apps Script" can fail with "Sorry, unable to open the file at
+ * present" when more than one Google account is signed in: the editor opens
+ * under the default account and the Sheet belongs to a different one.
+ *
+ * The ID is the long string in the Sheet's own URL, between /d/ and /edit:
+ *   docs.google.com/spreadsheets/d/<THIS PART>/edit
+ *
+ * A standalone script is not automatically trusted with a Sheet the way a
+ * bound one is, so run testWrite() once from the editor and approve the
+ * permission prompt before deploying anything.
+ */
+var SHEET_ID = '';
+
+/** The workbook this script writes to, whichever way it was set up. */
+function getBook() {
+  if (SHEET_ID) return SpreadsheetApp.openById(SHEET_ID);
+  var active = SpreadsheetApp.getActiveSpreadsheet();
+  if (!active) {
+    throw new Error('No spreadsheet found. If this is a standalone script, set SHEET_ID.');
+  }
+  return active;
+}
+
+/**
+ * Run once from the editor (Run → testWrite) to trigger the permission prompt
+ * and prove the script can reach the Sheet, before any deployment exists.
+ * It writes one row, which you should then delete.
+ */
+function testWrite() {
+  writeRow({
+    name: 'Setup test — delete this row',
+    phone: '+910000000000',
+    programInterest: 'setup-check',
+    source: '/apps-script-test',
+  });
+  Logger.log('Wrote a test row to the ' + TAB + ' tab of: ' + getBook().getUrl());
+}
 
 /**
  * Column order, and the header text for each. Append-only: a lead written in
@@ -136,7 +184,7 @@ function doGet() {
 }
 
 function writeRow(lead) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = getBook();
   var sheet = ss.getSheetByName(TAB) || ss.insertSheet(TAB);
 
   var headers = COLUMNS.map(function (c) { return c.header; });
@@ -219,7 +267,7 @@ function emailMonthlyExport() {
     throw new Error('Set MONTHLY_REPORT_TO before enabling the monthly trigger.');
   }
 
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = getBook();
   var tz = 'Asia/Kolkata';
 
   // The month that just ended, not the one we are in — this runs on the 1st.
