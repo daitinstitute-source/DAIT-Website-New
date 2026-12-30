@@ -13,6 +13,7 @@
  *   3. Upsert the contact into a Brevo list, which triggers the nurture automation
  *   4. Create a Brevo CRM deal linked to that contact, the card worked in Deals
  *   5. Optionally forward the raw payload to LEAD_WEBHOOK_URL (e.g. a WhatsApp BSP)
+ *   6. Append a row to the institute's own Google Sheet, via SHEET_WEBHOOK_URL
  *
  * NO auto-reply is sent to the enquirer; outbound mail goes to LEADS_TO_EMAIL only.
  * Every downstream step is best-effort: a flaky provider never fails the visitor.
@@ -24,7 +25,7 @@
  *
  * Required env:  BREVO_API_KEY, LEADS_TO_EMAIL, LEADS_FROM_EMAIL
  * Optional env:  LEADS_FROM_NAME, BREVO_LIST_ID, BREVO_PIPELINE_ID, BREVO_STAGE_ID,
- *                LEAD_WEBHOOK_URL
+ *                LEAD_WEBHOOK_URL, SHEET_WEBHOOK_URL + SHEET_WEBHOOK_SECRET
  */
 
 import { mintBrochureToken, brochureSecret } from "./brochure.js";
@@ -42,6 +43,15 @@ export interface Env {
   BREVO_PIPELINE_ID?: string;
   BREVO_STAGE_ID?: string;
   LEAD_WEBHOOK_URL?: string;
+  /**
+   * Apps Script Web App that appends each lead to the institute's own Google
+   * Sheet. Deliberately NOT the same slot as LEAD_WEBHOOK_URL, which is
+   * reserved for the portal hook and a WhatsApp BSP later — one hook consumed
+   * by the ledger would mean rebuilding this the day either of those lands.
+   */
+  SHEET_WEBHOOK_URL?: string;
+  /** Shared secret the Apps Script checks before it writes a row. */
+  SHEET_WEBHOOK_SECRET?: string;
   /** HMAC key for brochure download tokens. Falls back to BREVO_API_KEY. */
   BROCHURE_SECRET?: string;
   /**
@@ -104,6 +114,8 @@ export interface LeadResult {
   contacted?: boolean;
   dealt?: boolean;
   forwarded?: boolean;
+  /** Written to the institute's own Google Sheet ledger. */
+  sheeted?: boolean;
   /**
    * Short-lived token for /api/brochure, present only when the lead asked for
    * a brochure AND was actually filed. Minting it here is the whole gate: the
@@ -387,6 +399,81 @@ async function createDeal(env: Env, lead: LeadPayload, contactId: number | null)
   return res.ok;
 }
 
+/**
+ * The institute's own ledger: one row per lead in a Google Sheet, written
+ * through an Apps Script Web App.
+ *
+ * WHY THIS EXISTS. Until now a lead survived only if Brevo accepted it. When
+ * Brevo refused — silently, for fifteen weeks in 2026 — the single remaining
+ * copy was a line in a Vercel log that expires. This channel is the answer to
+ * "I cannot rely on Brevo": the Sheet belongs to the institute, opens in a
+ * browser, needs no API to read, and exports to Excel from the File menu.
+ *
+ * WHY APPS SCRIPT RATHER THAN THE SHEETS API. The official route needs a
+ * Google Cloud project, a service account, and an RSA private key sitting in
+ * Vercel's environment. A bound Apps Script needs none of those: it already
+ * runs as the Sheet's owner, so the only credential involved is a shared
+ * secret we invent, and losing it exposes nothing but the ability to append
+ * junk rows to one spreadsheet.
+ *
+ * The secret is REQUIRED, not optional. A Web App deployed as "anyone" is a
+ * public URL that writes to the institute's records; without a check on the
+ * far side, anyone who found it in a log could fill the ledger with noise.
+ * The script refuses a request whose secret does not match, so a missing
+ * secret here would fail every write loudly rather than quietly open the door.
+ *
+ * Best-effort like every other channel — a Google outage must never cost a
+ * visitor their enquiry — but it is the channel whose failure matters most
+ * now, so it is named in the delivered log line like the rest.
+ */
+async function appendToSheet(env: Env, lead: LeadPayload): Promise<boolean> {
+  if (!env.SHEET_WEBHOOK_URL) return false;
+  if (!env.SHEET_WEBHOOK_SECRET) {
+    why("sheet", "SHEET_WEBHOOK_URL is set but SHEET_WEBHOOK_SECRET is not — refusing to post unauthenticated");
+    return false;
+  }
+
+  // Strip the Turnstile token for the same reason forwardWebhook does: it is
+  // spent, and a spreadsheet is the last place a credential-shaped string
+  // belongs. The honeypot goes too — it is always empty by the time a lead
+  // reaches here, and a column of blanks helps nobody.
+  const { turnstileToken: _spent, company: _hp, extra, ...rest } = lead;
+
+  const res = await fetch(env.SHEET_WEBHOOK_URL, {
+    method: "POST",
+    // text/plain is not a mistake. Apps Script Web Apps reject a cross-origin
+    // POST that triggers a CORS preflight, and application/json does exactly
+    // that; text/plain is a "simple" content type and goes straight through.
+    // The script JSON.parses the body regardless.
+    headers: { "content-type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      secret: env.SHEET_WEBHOOK_SECRET,
+      lead: {
+        ...rest,
+        // Flatten `extra` so the sheet gets a real "Form" column rather than
+        // a JSON blob nobody can filter on.
+        form: typeof extra?.form === "string" ? extra.form : "",
+        extra: extra ? JSON.stringify(extra) : "",
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    why("sheet", `${res.status} ${await peek(res)}`);
+    return false;
+  }
+
+  // Apps Script answers 200 for a thrown error as readily as for a success,
+  // so the status code alone proves nothing. The script returns {ok:true} on a
+  // written row; anything else is a failure wearing a 200.
+  const body = await res.text().catch(() => "");
+  if (!body.includes('"ok":true')) {
+    why("sheet", `200 but not ok: ${body.slice(0, 200)}`);
+    return false;
+  }
+  return true;
+}
+
 async function forwardWebhook(env: Env, lead: LeadPayload): Promise<boolean> {
   if (!env.LEAD_WEBHOOK_URL) return false;
   // The Turnstile token is stripped, not forwarded. It is spent by the time we
@@ -435,7 +522,7 @@ export async function handleLead(
 
   // Fan out; never fail the user if a downstream is flaky.
   // The CRM pair runs sequentially, a deal needs its contact id to link to.
-  const [notified, crm, forwarded] = await Promise.all([
+  const [notified, crm, forwarded, sheeted] = await Promise.all([
     notifyInstitute(env, lead).catch(() => false),
     upsertContact(env, lead)
       .catch(() => null)
@@ -444,6 +531,7 @@ export async function handleLead(
         dealt: await createDeal(env, lead, contactId).catch(() => false),
       })),
     forwardWebhook(env, lead).catch(() => false),
+    appendToSheet(env, lead).catch(() => false),
   ]);
 
   // Always say which channels actually took the lead, not only when all four
@@ -459,14 +547,14 @@ export async function handleLead(
   // in Brevo and still look missing.
   console.log(
     "[leads] delivered:",
-    `email=${notified} contact=${crm.contacted} deal=${crm.dealt} webhook=${forwarded}`,
+    `email=${notified} contact=${crm.contacted} deal=${crm.dealt} webhook=${forwarded} sheet=${sheeted}`,
     "|",
     lead.source ?? "-",
     "|",
     isEmail(lead.email) ? "keyed on email" : "keyed on phone (blank email in Brevo)",
   );
 
-  if (!notified && !forwarded && !crm.contacted) {
+  if (!notified && !forwarded && !crm.contacted && !sheeted) {
     // Nothing delivered (no credentials, or every provider failed). Leave a trace.
     // The Turnstile token is stripped before this is written. It is spent and
     // worthless by now, but it is a credential-shaped string ~500 characters
@@ -491,6 +579,7 @@ export async function handleLead(
     contacted: crm.contacted,
     dealt: crm.dealt,
     forwarded,
+    sheeted,
     ...(brochureToken ? { brochureToken } : {}),
   });
 }
